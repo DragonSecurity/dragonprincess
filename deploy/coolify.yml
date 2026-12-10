@@ -1,0 +1,58 @@
+# Coolify deployment: paste this as a Docker Compose service.
+#
+# Differs from compose.yml in three ways, all because of how Coolify works:
+# - No ports. Coolify's proxy routes to the container: set the app service's
+#   domain to https://dragonprincess.info:8080 (the :8080 is the container
+#   port, not part of the public URL).
+# - Litestream writes its own config at startup. Coolify does not keep a
+#   bind mount's `content:`, and a missing ./litestream.yml becomes an empty
+#   directory that Litestream then fails to read.
+# - The keys are required (`:?`): Coolify lists them under Environment
+#   Variables and refuses to deploy while they are empty.
+#
+# Both containers run as uid 65532, so neither can leave a file in /data the
+# other cannot open (Litestream initialises the database path on start).
+#
+# The image is distroless, so Coolify's terminal cannot open it. Enroll the
+# owner over SSH on the host (container names end in the service id):
+#   docker exec -it app-<service-id> /dragonprincess owner enroll
+#
+# The key needs s3:ListBucket on arn:aws:s3:::backups (prefix dragonprincess/*)
+# as well as Get/Put/Delete on arn:aws:s3:::backups/dragonprincess/*, or
+# backups are written but restores fail.
+services:
+    app:
+        image: ghcr.io/dragonsecurity/dragonprincess:latest
+        environment:
+            DP_BASE_URL: https://dragonprincess.info
+            DP_OWNER_NAME: dragonprincess
+        volumes: [data:/data]
+        restart: unless-stopped
+
+    litestream:
+        image: litestream/litestream:0.5.20@sha256:476fc859510fdf28362ba41919ac43e74d3a60ece4adba7db188d0e1f534587e
+        user: "65532:65532"
+        entrypoint: ["/bin/sh", "-c"]
+        command:
+            - |
+              cat > /tmp/litestream.yml <<'CFG'
+              dbs:
+                - path: /data/dragonprincess.db
+                  replicas:
+                    - type: s3
+                      bucket: backups
+                      path: dragonprincess
+                      endpoint: https://s3.dragonsecurity.io
+                      region: us-east-1
+                      force-path-style: true
+              CFG
+              exec litestream replicate -config /tmp/litestream.yml
+        environment:
+            AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?}
+            AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?}
+        volumes:
+            - data:/data
+        restart: unless-stopped
+
+volumes:
+    data:
