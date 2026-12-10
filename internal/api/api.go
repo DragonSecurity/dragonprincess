@@ -116,7 +116,7 @@ func mapErr(err error) error {
 		return huma.Error404NotFound("not found")
 	case errors.Is(err, store.ErrConflict):
 		return huma.Error409Conflict("slug is already in use")
-	case errors.Is(err, store.ErrBadReference):
+	case errors.Is(err, store.ErrBadReference), errors.Is(err, store.ErrPinNeedsCornerstone):
 		return huma.Error422UnprocessableEntity(err.Error())
 	case errors.Is(err, store.ErrLastCredential):
 		return huma.Error409Conflict(err.Error())

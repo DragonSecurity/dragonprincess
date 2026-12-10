@@ -163,9 +163,17 @@ export type Passkey = {
 export type Post = {
   readonly bodyHtml?: string;
   bodyMd: string;
+  /**
+   * A foundational piece, listed first on /writing
+   */
+  cornerstone: boolean;
   coverMediaId?: string;
   createdAt: string;
   id: string;
+  /**
+   * Shown on the landing page; only a cornerstone post can be pinned
+   */
+  pinned: boolean;
   publishedAt?: string;
   readonly readingMinutes: number;
   slug: string;
@@ -178,7 +186,12 @@ export type Post = {
 
 export type PostInput = {
   bodyMd: string;
+  cornerstone?: boolean;
   coverMediaId?: string;
+  /**
+   * Requires cornerstone
+   */
+  pinned?: boolean;
   publishedAt?: string;
   slug: string;
   status: "draft" | "published";
@@ -350,9 +363,17 @@ export type ListProjectWritable = {
 
 export type PostWritable = {
   bodyMd: string;
+  /**
+   * A foundational piece, listed first on /writing
+   */
+  cornerstone: boolean;
   coverMediaId?: string;
   createdAt: string;
   id: string;
+  /**
+   * Shown on the landing page; only a cornerstone post can be pinned
+   */
+  pinned: boolean;
   publishedAt?: string;
   slug: string;
   status: "draft" | "published";
@@ -1204,6 +1225,14 @@ export type ListPostsData = {
   path?: never;
   query?: {
     tag?: string;
+    /**
+     * Only cornerstone posts
+     */
+    cornerstone?: boolean;
+    /**
+     * Only posts pinned to the landing page
+     */
+    pinned?: boolean;
     /**
      * 0 means all
      */

@@ -462,6 +462,10 @@
           "bodyMd": {
             "type": "string"
           },
+          "cornerstone": {
+            "description": "A foundational piece, listed first on /writing",
+            "type": "boolean"
+          },
           "coverMediaId": {
             "type": "string"
           },
@@ -471,6 +475,10 @@
           },
           "id": {
             "type": "string"
+          },
+          "pinned": {
+            "description": "Shown on the landing page; only a cornerstone post can be pinned",
+            "type": "boolean"
           },
           "publishedAt": {
             "format": "date-time",
@@ -515,6 +523,8 @@
           "summary",
           "bodyMd",
           "tags",
+          "cornerstone",
+          "pinned",
           "readingMinutes",
           "status",
           "createdAt",
@@ -529,9 +539,16 @@
             "maxLength": 200000,
             "type": "string"
           },
+          "cornerstone": {
+            "type": "boolean"
+          },
           "coverMediaId": {
             "pattern": "^[a-f0-9]{64}$",
             "type": "string"
+          },
+          "pinned": {
+            "description": "Requires cornerstone",
+            "type": "boolean"
           },
           "publishedAt": {
             "format": "date-time",
@@ -2323,6 +2340,26 @@
             "schema": {
               "maxLength": 40,
               "type": "string"
+            }
+          },
+          {
+            "description": "Only cornerstone posts",
+            "explode": false,
+            "in": "query",
+            "name": "cornerstone",
+            "schema": {
+              "description": "Only cornerstone posts",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Only posts pinned to the landing page",
+            "explode": false,
+            "in": "query",
+            "name": "pinned",
+            "schema": {
+              "description": "Only posts pinned to the landing page",
+              "type": "boolean"
             }
           },
           {

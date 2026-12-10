@@ -34,7 +34,8 @@ func init() {
 
 New posts are created as drafts: review and publish them in the admin.
 An existing slug is skipped unless --update is given; an update replaces the
-title, summary, tags and body but keeps the post's status and publish date.`,
+title, summary, tags and body but keeps the post's status, publish date,
+cover, and cornerstone and pin settings.`,
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, files []string) error {
 			ctx := cmd.Context()
@@ -63,6 +64,7 @@ title, summary, tags and body but keeps the post's status and publish date.`,
 					fmt.Fprintf(cmd.OutOrStdout(), "skipped (exists) %s; pass --update to replace it\n", in.Slug)
 				default:
 					in.Status, in.PublishedAt, in.CoverMediaID = existing.Status, existing.PublishedAt, existing.CoverMediaID
+					in.Cornerstone, in.Pinned = existing.Cornerstone, existing.Pinned
 					if _, err := st.UpdatePost(ctx, existing.ID, in); err != nil {
 						return fmt.Errorf("%s: %w", f, err)
 					}
