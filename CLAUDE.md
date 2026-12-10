@@ -24,6 +24,11 @@ generated SDK. See README.md for the architecture.
   also be pinned to the landing page. A pin without the cornerstone flag is
   refused by the store (422) and by a CHECK in the schema. `posts import
   --update` keeps both flags.
+- **Uploads trust bytes, never names.** Images are sniffed against a raster
+  allowlist; documents (PDF, docx/xlsx/pptx, odt/ods/odp) go through
+  `internal/attach.Inspect`, which refuses macros, scripts, ActiveX, OLE
+  packages, external relationships, DDE and PDF actions. Documents are always
+  served as `attachment` downloads. Add a type there, with tests that attack it.
 - **Migrations** are embedded goose SQL files in `internal/store/migrations`.
   Add a new numbered file; never edit an applied one.
 - **UI uses Yarn 4** (`ui/`, node-modules linker). TypeScript stays on 6.x:

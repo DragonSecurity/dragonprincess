@@ -409,6 +409,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "filename": {
+            "description": "Download name for documents; empty for images",
+            "type": "string"
+          },
           "id": {
             "description": "sha256 of the bytes; also the URL: /media/{id}",
             "type": "string"
@@ -421,6 +425,7 @@
         "required": [
           "id",
           "contentType",
+          "filename",
           "size",
           "alt",
           "createdAt"
@@ -1274,7 +1279,7 @@
             "session": []
           }
         ],
-        "summary": "List uploaded images",
+        "summary": "List uploaded images and documents",
         "tags": [
           "Admin"
         ]
@@ -1301,7 +1306,7 @@
                   "file": {
                     "contentEncoding": "binary",
                     "contentMediaType": "application/octet-stream",
-                    "description": "PNG, JPEG, WebP or GIF, up to 8 MiB",
+                    "description": "A PNG, JPEG, WebP or GIF image up to 8 MiB, or a PDF, Word, Excel, PowerPoint or OpenDocument file up to 32 MiB",
                     "format": "binary",
                     "type": "string"
                   }
@@ -1341,7 +1346,7 @@
             "session": []
           }
         ],
-        "summary": "Upload an image",
+        "summary": "Upload an image or document",
         "tags": [
           "Admin"
         ]

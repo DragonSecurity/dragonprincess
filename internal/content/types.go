@@ -152,6 +152,7 @@ type ExperienceInput struct {
 type Media struct {
 	ID          string    `json:"id" doc:"sha256 of the bytes; also the URL: /media/{id}"`
 	ContentType string    `json:"contentType"`
+	Filename    string    `json:"filename" doc:"Download name for documents; empty for images"`
 	Size        int64     `json:"size"`
 	Alt         string    `json:"alt"`
 	CreatedAt   time.Time `json:"createdAt"`

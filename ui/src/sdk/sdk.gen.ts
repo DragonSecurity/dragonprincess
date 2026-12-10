@@ -254,7 +254,7 @@ export const adminUpdateExperience = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * List uploaded images
+ * List uploaded images and documents
  */
 export const adminListMedia = <ThrowOnError extends boolean = false>(
   options?: Options<AdminListMediaData, ThrowOnError>,
@@ -272,7 +272,7 @@ export const adminListMedia = <ThrowOnError extends boolean = false>(
   });
 
 /**
- * Upload an image
+ * Upload an image or document
  */
 export const adminUploadMedia = <ThrowOnError extends boolean = false>(
   options?: Options<AdminUploadMediaData, ThrowOnError>,

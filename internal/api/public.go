@@ -3,8 +3,10 @@ package api
 import (
 	"bytes"
 	"context"
+	"mime"
 	"net/http"
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -125,8 +127,9 @@ func (s *server) registerPublic(api huma.API) {
 
 var mediaID = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
-// serveMedia streams an uploaded image. Ids are content hashes, so responses
-// are immutable and cacheable forever.
+// serveMedia streams an uploaded file. Ids are content hashes, so responses
+// are immutable and cacheable forever. Documents are always downloads, under
+// their cleaned name: a browser never renders one in the site's origin.
 func (s *server) serveMedia(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if !mediaID.MatchString(id) || s.st == nil {
@@ -143,5 +146,13 @@ func (s *server) serveMedia(w http.ResponseWriter, r *http.Request) {
 	h.Set("Cache-Control", "public, max-age=31536000, immutable")
 	h.Set("ETag", `"`+id+`"`)
 	h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
+	h.Set("X-Content-Type-Options", "nosniff")
+	if !strings.HasPrefix(m.ContentType, "image/") {
+		name := m.Filename
+		if name == "" {
+			name = "attachment"
+		}
+		h.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
+	}
 	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
 }

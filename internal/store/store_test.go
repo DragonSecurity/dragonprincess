@@ -91,7 +91,7 @@ func TestSlugConflictAndBadMediaReference(t *testing.T) {
 
 func TestMediaDeleteClearsReferences(t *testing.T) {
 	ctx, st := context.Background(), open(t)
-	m, err := st.PutMedia(ctx, "image/png", "alt", []byte("png-bytes"))
+	m, err := st.PutMedia(ctx, "image/png", "alt", "", []byte("png-bytes"))
 	if err != nil {
 		t.Fatal(err)
 	}

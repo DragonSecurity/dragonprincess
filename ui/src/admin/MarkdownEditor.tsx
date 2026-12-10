@@ -10,6 +10,7 @@ import { tags as t } from "@lezer/highlight";
 import { adminPreviewMarkdown, adminUploadMedia } from "@/sdk/sdk.gen";
 import { Html } from "@/components/bits";
 import { errorMessage, mediaUrl } from "@/lib/util";
+import { DOCUMENT_ACCEPT, IMAGE_ACCEPT, describe, isImage, isUploadable } from "@/lib/files";
 
 type Mode = "write" | "split" | "preview";
 const MODES: { id: Mode; label: string }[] = [
@@ -65,13 +66,15 @@ export function MarkdownEditor({
     staleTime: Infinity,
   });
 
-  async function uploadImages(files: File[], at: number) {
+  /** Upload images and documents. An image goes in as ![alt](url); a
+   *  document as a link with its type and size, e.g. [Job record](url) (Excel, 22 KB). */
+  async function uploadFiles(files: File[], at: number) {
     const v = view.current;
     if (!v || files.length === 0) return;
     setUploadError(undefined);
     for (const file of files) {
       const alt = file.name.replace(/\.[^.]+$/, "").replace(/[[\]]/g, "");
-      const marker = `![Uploading ${alt}…]()`;
+      const marker = `[Uploading ${alt}…]()`;
       v.dispatch({ changes: { from: at, insert: marker + "\n" } });
       const swap = (insert: string) => {
         const i = v.state.doc.toString().indexOf(marker);
@@ -79,7 +82,11 @@ export function MarkdownEditor({
       };
       try {
         const { data } = await adminUploadMedia({ body: { file, alt }, throwOnError: true });
-        swap(`![${alt}](${mediaUrl(data.id)})`);
+        swap(
+          isImage(data)
+            ? `![${alt}](${mediaUrl(data.id)})`
+            : `[${alt}](${mediaUrl(data.id)}) (${describe(data)})`,
+        );
         qc.invalidateQueries();
       } catch (err) {
         swap("");
@@ -88,13 +95,13 @@ export function MarkdownEditor({
       at = v.state.selection.main.head;
     }
   }
-  const uploadRef = useRef(uploadImages);
-  uploadRef.current = uploadImages;
+  const uploadRef = useRef(uploadFiles);
+  uploadRef.current = uploadFiles;
 
   useEffect(() => {
     if (!host.current) return;
-    const images = (list: FileList | null | undefined) =>
-      Array.from(list ?? []).filter((f) => f.type.startsWith("image/"));
+    const uploadable = (list: FileList | null | undefined) =>
+      Array.from(list ?? []).filter(isUploadable);
 
     const v = new EditorView({
       parent: host.current,
@@ -106,7 +113,7 @@ export function MarkdownEditor({
           syntaxHighlighting(highlight),
           theme,
           EditorView.lineWrapping,
-          placeholderExt("Markdown. Paste or drop an image to upload it."),
+          placeholderExt("Markdown. Paste or drop an image or document to upload it."),
           EditorView.contentAttributes.of({ "aria-labelledby": labelId }),
           keymap.of([
             { key: "Mod-b", run: (ev) => wrap(ev, "**") },
@@ -121,14 +128,14 @@ export function MarkdownEditor({
           }),
           EditorView.domEventHandlers({
             paste: (e, ev) => {
-              const files = images(e.clipboardData?.files);
+              const files = uploadable(e.clipboardData?.files);
               if (!files.length) return false;
               e.preventDefault();
               void uploadRef.current(files, ev.state.selection.main.head);
               return true;
             },
             drop: (e, ev) => {
-              const files = images(e.dataTransfer?.files);
+              const files = uploadable(e.dataTransfer?.files);
               if (!files.length) return false;
               e.preventDefault();
               const pos = ev.posAtCoords({ x: e.clientX, y: e.clientY });
@@ -162,7 +169,8 @@ export function MarkdownEditor({
       view.current.focus();
     }
   };
-  const fileInput = useRef<HTMLInputElement>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
+  const docInput = useRef<HTMLInputElement>(null);
   const minHeight = `${rows * 1.6 + 1.5}rem`;
 
   return (
@@ -223,22 +231,34 @@ export function MarkdownEditor({
           <Tool title="Code block" onClick={run(codeBlock)}>
             <code className="font-mono">{"```"}</code>
           </Tool>
-          <Tool title="Upload an image" onClick={() => fileInput.current?.click()}>
+          <Tool title="Upload an image" onClick={() => imageInput.current?.click()}>
             Image
           </Tool>
-          <input
-            ref={fileInput}
-            type="file"
-            hidden
-            multiple
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            onChange={(e) => {
-              const files = Array.from(e.target.files ?? []);
-              e.target.value = "";
-              const v = view.current;
-              if (v) void uploadImages(files, v.state.selection.main.head);
-            }}
-          />
+          <Tool
+            title="Attach a PDF, Word, Excel, PowerPoint or OpenDocument file"
+            onClick={() => docInput.current?.click()}
+          >
+            Attach
+          </Tool>
+          {[
+            { ref: imageInput, accept: IMAGE_ACCEPT },
+            { ref: docInput, accept: DOCUMENT_ACCEPT },
+          ].map(({ ref, accept }) => (
+            <input
+              key={accept}
+              ref={ref}
+              type="file"
+              hidden
+              multiple
+              accept={accept}
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []);
+                e.target.value = "";
+                const v = view.current;
+                if (v) void uploadFiles(files, v.state.selection.main.head);
+              }}
+            />
+          ))}
         </div>
 
         <div className={mode === "split" ? "grid lg:grid-cols-2" : ""}>
