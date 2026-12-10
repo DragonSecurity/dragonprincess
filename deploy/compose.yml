@@ -5,7 +5,7 @@
 # (the image is distroless; exec runs the binary, no shell needed)
 services:
   app:
-    image: ghcr.io/dragonsecurity/dragonprincess:latest@sha256:9e478235efa4bb96987014eb89f17d09b136bee76f9c94c45e642e61bc9d5153
+    image: ghcr.io/dragonsecurity/dragonprincess:latest@sha256:38c1bb8295fd4b21d62227477aaa93fe67632390f138d9e2bcb5b2a5d151cec3
     environment:
       DP_BASE_URL: https://dragonprincess.info
       DP_OWNER_NAME: dragonprincess
