@@ -1,0 +1,20 @@
+# Local data (the default DP_DATA_DIR) and build output
+/data/
+/dragonprincess
+/dist/
+
+# Built UI: embedded at build time, never committed. The placeholder keeps
+# go:embed valid in a fresh clone.
+/internal/web/webdist/*
+!/internal/web/webdist/.gitkeep
+
+# UI tooling
+/ui/node_modules/
+/ui/.yarn/
+/ui/*.tsbuildinfo
+
+.env
+.DS_Store
+
+.dragon/
+/.idea/

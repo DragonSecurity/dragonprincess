@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+Portfolio for dragonprincess.info: Go + Huma CMS, SQLite, embedded React UI on a
+generated SDK. See README.md for the architecture.
+
+## Rules
+
+- **The Go types are the contract.** Change content fields in
+  `internal/content/types.go`, then run `just sdk`. Never hand-edit
+  `docs/openapi.json` or `ui/src/sdk/`; CI fails on drift.
+- **Schema names become TS type names.** Give request/response bodies named
+  types (or `List[T]` / `bodyOut[T]`). Anonymous structs produce names like
+  `Admin-foo-barRequest`.
+- **Output slices** carry `nullable:"false"` (the store always returns `[]`);
+  **input slices** use `omitempty`.
+- **Admin auth is declared, not checked by hand.** Add `Security: adminSecurity`
+  to the operation; `requireSession` enforces it and the spec documents it.
+- **Public reads go through `store.Public`**, which filters on status *and*
+  `published_at <= now`. Don't write a public query that bypasses it.
+- **Long-form posts** can live as markdown in `content/` and load as drafts with
+  `just import content/omada/*.md` (`--update` replaces existing slugs).
+  Callouts use GitHub alert syntax (`> [!TIP]`); `- [ ]` renders a checklist.
+- **Migrations** are embedded goose SQL files in `internal/store/migrations`.
+  Add a new numbered file; never edit an applied one.
+- **UI uses Yarn 4** (`ui/`, node-modules linker). TypeScript stays on 6.x:
+  Hey API needs the JS compiler API, which TS 7 doesn't ship.
+- **Admin links are absolute** (`/admin/...`). `Admin` mounts at `admin/*`, and
+  relative paths in a splat route resolve against the full URL, so they nest.
+- Design tokens live in `ui/src/styles/app.css`. Brass is for structure only,
+  lilac for interaction only, ember for errors.
+
+## Commands
+
+```sh
+just dev        # go (proxy mode) + vite; open :8080
+just sdk        # spec + TS SDK
+just check      # vet, race tests, typecheck, lint, SDK drift
+just build      # UI + single binary
+```

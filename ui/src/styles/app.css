@@ -1,0 +1,278 @@
+@import "tailwindcss";
+@import "@fontsource/gloock/400.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./chroma.css";
+
+/*
+ * The vault: deep violet ground, cool vellum text. Two accents with fixed
+ * jobs: brass gold is structure (rules, timeline, the hero's scales, the seal
+ * on things that are verified); lilac is interaction (links, focus, primary
+ * actions). Ember is reserved for errors and warnings. Nothing else gets colour.
+ */
+@theme {
+  --color-hoard: #171026;
+  --color-vault: #211835;
+  --color-vault-hi: #33284d;
+  --color-vellum: #ede7f5;
+  --color-mist: #aa9fc3;
+  --color-brass: #d4ad55;
+  --color-lilac: #c8a6ff;
+  --color-ember: #ff8f7e;
+
+  --font-display: "Gloock", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Scale from a 1.25 ratio on an 18px body. */
+  --text-step--1: 0.9rem;
+  --text-step-0: 1.125rem;
+  --text-step-1: 1.4rem;
+  --text-step-2: 1.76rem;
+  --text-step-3: 2.2rem;
+  --text-step-4: 2.75rem;
+  --text-hero: clamp(3.4rem, 11vw, 8.5rem);
+}
+
+@layer base {
+  html {
+    background: var(--color-hoard);
+    color: var(--color-vellum);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-size: var(--text-step-0);
+    line-height: 1.6;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  a {
+    color: var(--color-lilac);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lilac);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: var(--color-lilac);
+    color: var(--color-hoard);
+  }
+}
+
+@layer components {
+  /* The one decorative element: overlapping dragon scales in brass,
+     faint enough to read as texture behind the name. */
+  .scales {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28'%3E%3Cg fill='none' stroke='%23d4ad55' stroke-width='1.2'%3E%3Cpath d='M0 28a24 24 0 0 1 48 0'/%3E%3Cpath d='M-24 14a24 24 0 0 1 48 0M24 14a24 24 0 0 1 48 0'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 48px 28px;
+    mask-image: linear-gradient(to right, transparent 0%, black 45%, black 100%);
+  }
+
+  /* Rendered markdown from the CMS (already sanitized server-side). */
+  .prose {
+    max-width: 68ch;
+    font-size: var(--text-step-0);
+    line-height: 1.7;
+  }
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+  .prose h2 {
+    font-size: var(--text-step-2);
+    margin-top: 2em;
+  }
+  .prose h3 {
+    font-size: var(--text-step-1);
+    margin-top: 1.6em;
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.3em;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li::marker {
+    color: var(--color-brass);
+  }
+  .prose li + li {
+    margin-top: 0.35em;
+  }
+  .prose blockquote {
+    border-left: 2px solid var(--color-brass);
+    padding-left: 1.1em;
+    color: var(--color-mist);
+  }
+  /* Callouts (> [!TIP] etc.): a raised panel with a real-text label. Brass
+     frames the advisory kinds; ember marks the ones that prevent damage. */
+  .prose .callout {
+    background: var(--color-vault);
+    border-left: 3px solid var(--color-brass);
+    border-radius: 0 6px 6px 0;
+    padding: 0.9em 1.2em;
+    color: var(--color-vellum);
+  }
+  .prose .callout > * + * {
+    margin-top: 0.6em;
+  }
+  .prose .callout-title {
+    font-family: var(--font-display);
+    font-size: var(--text-step-0);
+    color: var(--color-brass);
+  }
+  .prose .callout-important {
+    border-left-width: 6px;
+  }
+  .prose .callout-important .callout-title {
+    color: var(--color-vellum);
+  }
+  .prose .callout-warning,
+  .prose .callout-caution {
+    border-left-color: var(--color-ember);
+  }
+  .prose .callout-warning .callout-title,
+  .prose .callout-caution .callout-title {
+    color: var(--color-ember);
+  }
+  /* GFM task lists: checklists read as checklists, not bullets. */
+  .prose li:has(> input[type="checkbox"]) {
+    list-style: none;
+    margin-left: -1.3em;
+  }
+  .prose li > input[type="checkbox"] {
+    appearance: none;
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.6em;
+    translate: 0 0.12em;
+    border: 1.5px solid var(--color-brass);
+    border-radius: 3px;
+  }
+  .prose li > input[type="checkbox"]:checked {
+    background: var(--color-brass);
+  }
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+  .prose :not(pre) > code {
+    background: var(--color-vault);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+  }
+  .prose pre {
+    background: var(--color-vault) !important;
+    padding: 1em 1.2em;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .prose img {
+    border-radius: 6px;
+  }
+  .prose hr {
+    border-color: color-mix(in oklab, var(--color-brass) 40%, transparent);
+  }
+  .prose table {
+    border-collapse: collapse;
+    font-size: var(--text-step--1);
+    /* Wide reference tables scroll on their own instead of the page. */
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .prose th,
+  .prose td {
+    border-bottom: 1px solid var(--color-vault-hi);
+    padding: 0.4em 0.8em 0.4em 0;
+    text-align: left;
+  }
+
+  /* Admin form controls */
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--text-step--1);
+    color: var(--color-mist);
+  }
+  .input {
+    width: 100%;
+    background: var(--color-vault);
+    color: var(--color-vellum);
+    border: 1px solid var(--color-vault-hi);
+    border-radius: 6px;
+    padding: 0.55rem 0.75rem;
+    font-size: 1rem;
+  }
+  .input:focus-visible {
+    outline-offset: 0;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 6px;
+    padding: 0.55rem 1rem;
+    font-weight: 600;
+    font-size: 1rem;
+    border: 1px solid var(--color-vault-hi);
+    color: var(--color-vellum);
+    cursor: pointer;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .btn-primary {
+    background: var(--color-lilac);
+    border-color: var(--color-lilac);
+    color: var(--color-hoard);
+  }
+  .btn-danger {
+    color: var(--color-ember);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The CV prints on paper: drop the green, keep the structure. */
+@media print {
+  html {
+    background: white;
+    color: black;
+  }
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  a {
+    color: black;
+  }
+}

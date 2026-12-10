@@ -1,0 +1,8 @@
+procs:
+  api:
+    shell: go run . serve
+    env:
+      DP_FRONTEND: proxy
+  ui:
+    shell: yarn dev
+    cwd: ui
