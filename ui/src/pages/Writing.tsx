@@ -1,6 +1,7 @@
 import { Link, useParams, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 
+import type { Post } from "@/sdk/types.gen";
 import { getPostOptions, listPostsOptions } from "@/sdk/@tanstack/react-query.gen";
 import { Html, Loading, Missing, PageHeading } from "@/components/bits";
 import { formatDate, mediaUrl, useTitle } from "@/lib/util";
@@ -29,26 +30,63 @@ export function Writing() {
       </PageHeading>
       {isPending ? (
         <Loading />
-      ) : data?.items.length ? (
-        <ul className="max-w-3xl divide-y divide-vault-hi">
-          {data.items.map((p) => (
-            <li key={p.id} className="py-6">
-              <time dateTime={p.publishedAt} className="text-step--1 text-mist">
-                {formatDate(p.publishedAt)}
-              </time>
-              <h2 className="mt-1 text-step-2">
-                <Link to={`/writing/${p.slug}`} className="text-vellum">
-                  {p.title}
-                </Link>
-              </h2>
-              {p.summary ? <p className="mt-2 max-w-[60ch] text-mist">{p.summary}</p> : null}
-            </li>
-          ))}
-        </ul>
-      ) : (
+      ) : !data?.items.length ? (
         <p className="text-mist">Nothing published here yet.</p>
+      ) : tag || !data.items.some((p) => p.cornerstone) ? (
+        <PostList posts={data.items} heading="h2" mark />
+      ) : (
+        <>
+          <section aria-labelledby="cornerstone" className="mb-16">
+            <h2 id="cornerstone" className="text-step-3">
+              Start here
+            </h2>
+            <p className="mt-2 max-w-[60ch] text-mist">
+              The longer pieces the rest of this builds on.
+            </p>
+            <PostList posts={data.items.filter((p) => p.cornerstone)} heading="h3" />
+          </section>
+          <section aria-labelledby="all">
+            <h2 id="all" className="text-step-3">
+              Everything else
+            </h2>
+            <PostList posts={data.items.filter((p) => !p.cornerstone)} heading="h3" />
+          </section>
+        </>
       )}
     </>
+  );
+}
+
+/** A list of posts with date, title and summary. In a mixed list, `mark`
+ *  gives cornerstone posts a brass rule so they stand out. */
+export function PostList({
+  posts,
+  heading: H,
+  mark = false,
+}: {
+  posts: Post[];
+  heading: "h2" | "h3";
+  mark?: boolean;
+}) {
+  return (
+    <ul className="max-w-3xl divide-y divide-vault-hi">
+      {posts.map((p) => (
+        <li key={p.id} className="py-6">
+          <div className={mark && p.cornerstone ? "border-l-2 border-brass pl-4" : undefined}>
+            <p className="text-step--1 text-mist">
+              <time dateTime={p.publishedAt}>{formatDate(p.publishedAt)}</time>,{" "}
+              {p.readingMinutes} min read
+            </p>
+            <H className="mt-1 text-step-2">
+              <Link to={`/writing/${p.slug}`} className="text-vellum">
+                {p.title}
+              </Link>
+            </H>
+            {p.summary ? <p className="mt-2 max-w-[60ch] text-mist">{p.summary}</p> : null}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

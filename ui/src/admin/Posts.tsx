@@ -31,6 +31,7 @@ export function PostsAdmin() {
           href: `/admin/posts/${p.id}`,
           status: p.status,
           date: p.publishedAt,
+          note: p.pinned ? " · Pinned" : p.cornerstone ? " · Cornerstone" : "",
         }))}
       />
     </>
@@ -134,6 +135,33 @@ export function PostEditor() {
       <Markdown label="Post" value={form.bodyMd} onChange={set("bodyMd")} rows={24} />
       <CommaList label="Tags" value={form.tags} onChange={set("tags")} />
       <ImagePicker label="Cover image" value={form.coverMediaId} onChange={set("coverMediaId")} />
+      <fieldset className="grid gap-3">
+        <legend className="sr-only">Placement</legend>
+        <label className="flex items-center gap-2 text-vellum">
+          <input
+            type="checkbox"
+            checked={!!form.cornerstone}
+            onChange={(e) => {
+              const on = e.target.checked;
+              // A pin needs the cornerstone flag; dropping one drops the other.
+              setForm((f) => ({ ...f, cornerstone: on, pinned: on && f.pinned }));
+            }}
+          />
+          Cornerstone: list it under "Start here" on the writing page
+        </label>
+        <label
+          className={`flex items-center gap-2 ${form.cornerstone ? "text-vellum" : "text-mist"}`}
+        >
+          <input
+            type="checkbox"
+            disabled={!form.cornerstone}
+            checked={!!form.pinned}
+            onChange={(e) => set("pinned")(e.target.checked)}
+          />
+          Pin to the landing page
+          {form.cornerstone ? null : <span className="text-step--1">(cornerstone posts only)</span>}
+        </label>
+      </fieldset>
       <Status value={form.status} onChange={set("status")} />
       <Text
         label="Publish date"

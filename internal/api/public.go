@@ -88,10 +88,14 @@ func (s *server) registerPublic(api huma.API) {
 		OperationID: "list-posts", Method: http.MethodGet, Path: "/api/posts",
 		Summary: "List published posts", Tags: tags,
 	}, func(ctx context.Context, in *struct {
-		Tag   string `query:"tag" maxLength:"40"`
-		Limit int    `query:"limit" minimum:"0" maximum:"100" doc:"0 means all"`
+		Tag         string `query:"tag" maxLength:"40"`
+		Cornerstone bool   `query:"cornerstone" doc:"Only cornerstone posts"`
+		Pinned      bool   `query:"pinned" doc:"Only posts pinned to the landing page"`
+		Limit       int    `query:"limit" minimum:"0" maximum:"100" doc:"0 means all"`
 	}) (*bodyOut[List[content.Post]], error) {
-		return list(s.st.ListPosts(ctx, store.Public, store.PostFilter{Tag: in.Tag, Limit: in.Limit}))
+		return list(s.st.ListPosts(ctx, store.Public, store.PostFilter{
+			Tag: in.Tag, Cornerstone: in.Cornerstone, Pinned: in.Pinned, Limit: in.Limit,
+		}))
 	})
 
 	huma.Register(api, huma.Operation{

@@ -97,6 +97,8 @@ type Post struct {
 	BodyHTML       string     `json:"bodyHtml,omitempty" readOnly:"true"`
 	Tags           []string   `json:"tags" nullable:"false"`
 	CoverMediaID   *string    `json:"coverMediaId,omitempty"`
+	Cornerstone    bool       `json:"cornerstone" doc:"A foundational piece, listed first on /writing"`
+	Pinned         bool       `json:"pinned" doc:"Shown on the landing page; only a cornerstone post can be pinned"`
 	ReadingMinutes int        `json:"readingMinutes" readOnly:"true"`
 	Status         Status     `json:"status" enum:"draft,published"`
 	PublishedAt    *time.Time `json:"publishedAt,omitempty"`
@@ -111,6 +113,8 @@ type PostInput struct {
 	BodyMD       string     `json:"bodyMd" maxLength:"200000"`
 	Tags         []string   `json:"tags,omitempty" maxItems:"12"`
 	CoverMediaID *string    `json:"coverMediaId,omitempty" pattern:"^[a-f0-9]{64}$"`
+	Cornerstone  bool       `json:"cornerstone,omitempty"`
+	Pinned       bool       `json:"pinned,omitempty" doc:"Requires cornerstone"`
 	Status       Status     `json:"status" enum:"draft,published"`
 	PublishedAt  *time.Time `json:"publishedAt,omitempty"`
 }

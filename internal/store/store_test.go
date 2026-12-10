@@ -178,3 +178,57 @@ func TestBackup(t *testing.T) {
 		t.Fatalf("backup profile name = %q", p.Name)
 	}
 }
+
+func TestCornerstoneAndPinnedPosts(t *testing.T) {
+	ctx, st := context.Background(), open(t)
+	pub := content.StatusPublished
+	future := time.Now().Add(48 * time.Hour)
+	for _, in := range []content.PostInput{
+		{Slug: "plain", Title: "Plain", Status: pub},
+		{Slug: "corner", Title: "Corner", Status: pub, Cornerstone: true},
+		{Slug: "pinned", Title: "Pinned", Status: pub, Cornerstone: true, Pinned: true},
+		{Slug: "pinned-draft", Title: "Draft", Status: content.StatusDraft, Cornerstone: true, Pinned: true},
+		{Slug: "pinned-later", Title: "Later", Status: pub, PublishedAt: &future, Cornerstone: true, Pinned: true},
+	} {
+		if _, err := st.CreatePost(ctx, in); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	slugs := func(f PostFilter) []string {
+		t.Helper()
+		ps, err := st.ListPosts(ctx, Public, f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := make([]string, len(ps))
+		for i, p := range ps {
+			out[i] = p.Slug
+		}
+		return out
+	}
+	// A pin never bypasses the public filter: drafts and scheduled posts stay hidden.
+	if got := slugs(PostFilter{Pinned: true}); len(got) != 1 || got[0] != "pinned" {
+		t.Errorf("pinned = %v, want [pinned]", got)
+	}
+	if got := slugs(PostFilter{Cornerstone: true}); len(got) != 2 {
+		t.Errorf("cornerstone = %v, want corner and pinned", got)
+	}
+
+	// Pinning needs the cornerstone flag, on create and on update.
+	bad := content.PostInput{Slug: "bad", Title: "Bad", Status: pub, Pinned: true}
+	if _, err := st.CreatePost(ctx, bad); !errors.Is(err, ErrPinNeedsCornerstone) {
+		t.Errorf("create pinned without cornerstone: err = %v", err)
+	}
+	p, _ := st.GetPostBySlug(ctx, Admin, "pinned")
+	if _, err := st.UpdatePost(ctx, p.ID, content.PostInput{
+		Slug: p.Slug, Title: p.Title, Status: pub, Pinned: true,
+	}); !errors.Is(err, ErrPinNeedsCornerstone) {
+		t.Errorf("update dropping cornerstone but keeping pin: err = %v", err)
+	}
+
+	// The schema enforces it too, for any write that skips the store.
+	if _, err := st.db.ExecContext(ctx, `UPDATE posts SET cornerstone = 0 WHERE slug = 'pinned'`); err == nil {
+		t.Error("schema allowed a pinned post without cornerstone")
+	}
+}

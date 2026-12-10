@@ -177,8 +177,8 @@ func (s *Store) DeleteProject(ctx context.Context, id string) error {
 
 // --- posts -----------------------------------------------------------------
 
-const postCols = `id, slug, title, summary, body_md, tags, cover_media_id, status, published_at,
-	created_at, updated_at`
+const postCols = `id, slug, title, summary, body_md, tags, cover_media_id, cornerstone, pinned,
+	status, published_at, created_at, updated_at`
 
 func scanPost(row interface{ Scan(...any) error }) (content.Post, error) {
 	var (
@@ -186,8 +186,8 @@ func scanPost(row interface{ Scan(...any) error }) (content.Post, error) {
 		tags, cr, up     string
 		cover, published sql.NullString
 	)
-	err := row.Scan(&p.ID, &p.Slug, &p.Title, &p.Summary, &p.BodyMD, &tags, &cover, &p.Status,
-		&published, &cr, &up)
+	err := row.Scan(&p.ID, &p.Slug, &p.Title, &p.Summary, &p.BodyMD, &tags, &cover,
+		&p.Cornerstone, &p.Pinned, &p.Status, &published, &cr, &up)
 	if errors.Is(err, sql.ErrNoRows) {
 		return p, ErrNotFound
 	}
@@ -200,8 +200,10 @@ func scanPost(row interface{ Scan(...any) error }) (content.Post, error) {
 }
 
 type PostFilter struct {
-	Tag   string
-	Limit int
+	Tag         string
+	Cornerstone bool // only cornerstone posts (pinned ones included)
+	Pinned      bool // only posts pinned to the landing page
+	Limit       int
 }
 
 func (s *Store) ListPosts(ctx context.Context, v Visibility, f PostFilter) ([]content.Post, error) {
@@ -209,6 +211,12 @@ func (s *Store) ListPosts(ctx context.Context, v Visibility, f PostFilter) ([]co
 	if f.Tag != "" {
 		where += " AND EXISTS (SELECT 1 FROM json_each(posts.tags) WHERE value = ?)"
 		args = append(args, f.Tag)
+	}
+	if f.Cornerstone {
+		where += " AND cornerstone = 1"
+	}
+	if f.Pinned {
+		where += " AND pinned = 1"
 	}
 	q := `SELECT ` + postCols + ` FROM posts WHERE ` + where +
 		` ORDER BY COALESCE(published_at, created_at) DESC`
@@ -233,12 +241,19 @@ func (s *Store) GetPost(ctx context.Context, id string) (content.Post, error) {
 	return scanPost(s.db.QueryRowContext(ctx, `SELECT `+postCols+` FROM posts WHERE id = ?`, id))
 }
 
+// ErrPinNeedsCornerstone is returned when a post is pinned without being a
+// cornerstone post. The schema's CHECK enforces the same rule.
+var ErrPinNeedsCornerstone = errors.New("only a cornerstone post can be pinned to the landing page")
+
 func (s *Store) CreatePost(ctx context.Context, in content.PostInput) (content.Post, error) {
+	if in.Pinned && !in.Cornerstone {
+		return content.Post{}, ErrPinNeedsCornerstone
+	}
 	id, now := newID(), fmtTime(s.now())
 	_, err := s.db.ExecContext(ctx, `INSERT INTO posts (`+postCols+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, in.Slug, in.Title, in.Summary, in.BodyMD, toJSON(orEmpty(in.Tags)), nullStr(in.CoverMediaID),
-		in.Status, fmtTimePtr(s.publishedAt(in.Status, in.PublishedAt, nil)), now, now)
+		in.Cornerstone, in.Pinned, in.Status, fmtTimePtr(s.publishedAt(in.Status, in.PublishedAt, nil)), now, now)
 	if err != nil {
 		return content.Post{}, mapWriteErr(err)
 	}
@@ -246,14 +261,18 @@ func (s *Store) CreatePost(ctx context.Context, in content.PostInput) (content.P
 }
 
 func (s *Store) UpdatePost(ctx context.Context, id string, in content.PostInput) (content.Post, error) {
+	if in.Pinned && !in.Cornerstone {
+		return content.Post{}, ErrPinNeedsCornerstone
+	}
 	cur, err := s.GetPost(ctx, id)
 	if err != nil {
 		return cur, err
 	}
 	_, err = s.db.ExecContext(ctx, `UPDATE posts SET slug = ?, title = ?, summary = ?, body_md = ?,
-		tags = ?, cover_media_id = ?, status = ?, published_at = ?, updated_at = ? WHERE id = ?`,
+		tags = ?, cover_media_id = ?, cornerstone = ?, pinned = ?, status = ?, published_at = ?,
+		updated_at = ? WHERE id = ?`,
 		in.Slug, in.Title, in.Summary, in.BodyMD, toJSON(orEmpty(in.Tags)), nullStr(in.CoverMediaID),
-		in.Status, fmtTimePtr(s.publishedAt(in.Status, in.PublishedAt, cur.PublishedAt)),
+		in.Cornerstone, in.Pinned, in.Status, fmtTimePtr(s.publishedAt(in.Status, in.PublishedAt, cur.PublishedAt)),
 		fmtTime(s.now()), id)
 	if err != nil {
 		return content.Post{}, mapWriteErr(err)

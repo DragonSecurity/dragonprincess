@@ -20,6 +20,10 @@ generated SDK. See README.md for the architecture.
 - **Long-form posts** can live as markdown in `content/` and load as drafts with
   `just import content/omada/*.md` (`--update` replaces existing slugs).
   Callouts use GitHub alert syntax (`> [!TIP]`); `- [ ]` renders a checklist.
+- **Cornerstone posts** head /writing under "Start here"; a cornerstone post can
+  also be pinned to the landing page. A pin without the cornerstone flag is
+  refused by the store (422) and by a CHECK in the schema. `posts import
+  --update` keeps both flags.
 - **Migrations** are embedded goose SQL files in `internal/store/migrations`.
   Add a new numbered file; never edit an applied one.
 - **UI uses Yarn 4** (`ui/`, node-modules linker). TypeScript stays on 6.x:
