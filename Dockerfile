@@ -1,9 +1,13 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # 1. UI → internal/web/webdist
-FROM node:24.0.2-alpine@sha256:2e6c7937cb36d1e4af3c261b29e862205beb7a409de01f12b6df34800cc108ec AS ui
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS ui
 WORKDIR /src/ui
-RUN corepack enable
+# Node 25+ no longer bundles Corepack; install a pinned one to run the Yarn
+# version named in package.json's packageManager field.
+# renovate: datasource=github-releases depName=nodejs/corepack
+ARG COREPACK_VERSION=0.37.0
+RUN npm install -g --no-fund --no-audit corepack@${COREPACK_VERSION} && corepack enable
 COPY ui/package.json ui/yarn.lock ui/.yarnrc.yml ./
 RUN yarn install --immutable
 COPY ui/ ./

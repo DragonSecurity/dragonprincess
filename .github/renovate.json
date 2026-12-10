@@ -1,4 +1,26 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>DragonSecurity/renovate-presets"]
+  "extends": [
+    "github>DragonSecurity/renovate-presets"
+  ],
+  "packageRules": [
+    {
+      "description": "One Node.js line, one pull request. The runtime is pinned in ui/.nvmrc (read by CI) and in the Dockerfile's build stage; move both together, straight to the newest release, instead of one pull request per minor.",
+      "matchDepNames": [
+        "node"
+      ],
+      "groupName": "Node.js",
+      "separateMultipleMinor": false
+    },
+    {
+      "description": "Even-numbered majors only for the Docker image: odd Node releases never become LTS. A new even line still arrives as a major, which the org preset holds for the monthly manual review, so a person decides when it is LTS enough to take.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchDepNames": [
+        "node"
+      ],
+      "allowedVersions": "/^\\d*[02468]\\./"
+    }
+  ]
 }

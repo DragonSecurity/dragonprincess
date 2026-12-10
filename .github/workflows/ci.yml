@@ -17,8 +17,12 @@ jobs:
           go-version-file: go.mod
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
-          node-version: 24.0.2
-      - run: corepack enable
+          node-version-file: ui/.nvmrc
+      - name: Corepack (Node 25+ no longer bundles it)
+        env:
+          # renovate: datasource=github-releases depName=nodejs/corepack
+          COREPACK_VERSION: 0.37.0
+        run: npm install -g --no-fund --no-audit "corepack@${COREPACK_VERSION}" && corepack enable
       - name: Install UI dependencies
         working-directory: ui
         run: yarn install --immutable

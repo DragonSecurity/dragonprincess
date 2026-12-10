@@ -37,7 +37,7 @@ Go structs ─▶ Huma operations ─▶ docs/openapi.json ─▶ Hey API SDK �
 
 ## Develop
 
-Requires Go 1.27+, Node 24+ with Yarn 4, and optionally `just` and `mprocs`.
+Requires Go 1.27+, Node 26 (see `ui/.nvmrc`) with Yarn 4 via Corepack (`npm i -g corepack` on Node 25+), and optionally `just` and `mprocs`.
 
 ```sh
 cp .env.example .env
