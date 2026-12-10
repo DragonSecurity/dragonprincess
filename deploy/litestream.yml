@@ -1,0 +1,12 @@
+# Continuous replication of the whole site (content, images, passkeys) to
+# object storage. Run Litestream beside the app on the same volume:
+#
+#   litestream replicate -config /etc/litestream.yml
+#
+# Restore onto a fresh volume before first start:
+#
+#   litestream restore -config /etc/litestream.yml /data/dragonprincess.db
+dbs:
+  - path: /data/dragonprincess.db
+    replicas:
+      - url: ${LITESTREAM_REPLICA_URL} # e.g. s3://bucket/dragonprincess

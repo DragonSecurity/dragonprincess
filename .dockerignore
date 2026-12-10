@@ -1,0 +1,7 @@
+.git
+.scratch
+.idea
+data
+ui/node_modules
+internal/web/webdist/*
+!internal/web/webdist/.gitkeep
