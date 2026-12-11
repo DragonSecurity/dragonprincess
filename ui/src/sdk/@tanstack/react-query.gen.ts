@@ -323,7 +323,7 @@ export const adminListMediaQueryKey = (options?: Options<AdminListMediaData>) =>
   createQueryKey("adminListMedia", options);
 
 /**
- * List uploaded images
+ * List uploaded images and documents
  */
 export const adminListMediaOptions = (options?: Options<AdminListMediaData>) =>
   queryOptions<
@@ -345,7 +345,7 @@ export const adminListMediaOptions = (options?: Options<AdminListMediaData>) =>
   });
 
 /**
- * Upload an image
+ * Upload an image or document
  */
 export const adminUploadMediaMutation = (
   options?: Partial<Options<AdminUploadMediaData>>,

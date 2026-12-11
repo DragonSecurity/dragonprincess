@@ -1,6 +1,7 @@
 package api
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -126,9 +127,13 @@ func TestValidationRejectsJavascriptURL(t *testing.T) {
 }
 
 func upload(e env, data []byte) *httptest.ResponseRecorder {
+	return uploadNamed(e, "x.png", data)
+}
+
+func uploadNamed(e env, name string, data []byte) *httptest.ResponseRecorder {
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
-	fw, _ := mw.CreateFormFile("file", "x.png")
+	fw, _ := mw.CreateFormFile("file", name)
 	_, _ = fw.Write(data)
 	_ = mw.Close()
 	return e.do("POST", "/api/admin/media", &buf, withSession(e.token),
@@ -152,6 +157,75 @@ func TestUploadSniffsContent(t *testing.T) {
 	if got.Code != 200 || got.Header().Get("Content-Type") != "image/png" ||
 		!strings.Contains(got.Header().Get("Cache-Control"), "immutable") {
 		t.Fatalf("serve media: %d %v", got.Code, got.Header())
+	}
+}
+
+func zipDoc(t *testing.T, parts map[string]string) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for _, name := range []string{"[Content_Types].xml", "word/document.xml", "word/vbaProject.bin"} {
+		body, ok := parts[name]
+		if !ok {
+			continue
+		}
+		w, _ := zw.Create(name)
+		_, _ = w.Write([]byte(body))
+	}
+	_ = zw.Close()
+	return buf.Bytes()
+}
+
+const docxTypes = `<Types><Override ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`
+
+func TestDocumentUploadIsADownload(t *testing.T) {
+	e := setup(t)
+	docx := zipDoc(t, map[string]string{"[Content_Types].xml": docxTypes, "word/document.xml": "<w:document/>"})
+
+	// The client's name is cleaned (multipart already escapes CR/LF; quotes,
+	// colons and paths go here; raw CR/LF is covered in attach) and the
+	// extension comes from the content.
+	w := uploadNamed(e, "../Job \"Record\"\r\nX-Evil: 1.exe", docx)
+	if w.Code != http.StatusCreated {
+		t.Fatalf("docx upload: %d %s", w.Code, w.Body)
+	}
+	var m content.Media
+	_ = json.Unmarshal(w.Body.Bytes(), &m)
+	if m.ContentType != "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+		m.Filename != "Job Record 0D 0AX-Evil 1.docx" {
+		t.Fatalf("stored as %q named %q", m.ContentType, m.Filename)
+	}
+
+	got := e.do("GET", "/media/"+m.ID, nil)
+	h := got.Header()
+	if got.Code != 200 || h.Get("Content-Disposition") != `attachment; filename="Job Record 0D 0AX-Evil 1.docx"` ||
+		h.Get("X-Content-Type-Options") != "nosniff" || !strings.Contains(h.Get("Content-Security-Policy"), "sandbox") ||
+		h.Get("X-Evil") != "" {
+		t.Fatalf("serve document: %d %v", got.Code, h)
+	}
+
+	// A document cannot stand in for a cover image.
+	in := content.PostInput{Slug: "p", Title: "P", Status: content.StatusDraft, CoverMediaID: &m.ID}
+	if w := e.do("POST", "/api/admin/posts", in, withSession(e.token)); w.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("document as cover: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestDocumentUploadRefusesActiveContent(t *testing.T) {
+	e := setup(t)
+	for name, data := range map[string][]byte{
+		"macros.docx": zipDoc(t, map[string]string{"[Content_Types].xml": docxTypes,
+			"word/document.xml": "<w:document/>", "word/vbaProject.bin": "VBA"}),
+		"script.pdf":   []byte("%PDF-1.7\n1 0 obj << /OpenAction << /S /JavaScript /JS (app.alert(1)) >> >> endobj\n%%EOF\n"),
+		"page.pdf":     []byte("<html><script>alert(1)</script></html>"),
+		"tool.exe.pdf": append([]byte("MZ\x90\x00"), make([]byte, 64)...),
+	} {
+		if w := uploadNamed(e, name, data); w.Code != http.StatusUnsupportedMediaType {
+			t.Errorf("%s: %d %s", name, w.Code, w.Body)
+		}
+	}
+	if items := e.do("GET", "/api/admin/media", nil, withSession(e.token)); strings.Contains(items.Body.String(), `"id"`) {
+		t.Errorf("a refused upload was stored: %s", items.Body)
 	}
 }
 

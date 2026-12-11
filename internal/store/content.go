@@ -75,6 +75,9 @@ func (s *Store) GetProfile(ctx context.Context) (content.Profile, error) {
 }
 
 func (s *Store) PutProfile(ctx context.Context, in content.ProfileInput) (content.Profile, error) {
+	if err := s.requireImage(ctx, in.AvatarMediaID); err != nil {
+		return content.Profile{}, err
+	}
 	_, err := s.db.ExecContext(ctx, `
 		INSERT INTO profile (id, name, headline, location, availability, bio_md, avatar_media_id, links, skills, updated_at)
 		VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -142,6 +145,9 @@ func (s *Store) GetProject(ctx context.Context, id string) (content.Project, err
 }
 
 func (s *Store) CreateProject(ctx context.Context, in content.ProjectInput) (content.Project, error) {
+	if err := s.requireImage(ctx, in.CoverMediaID); err != nil {
+		return content.Project{}, err
+	}
 	id, now := newID(), fmtTime(s.now())
 	_, err := s.db.ExecContext(ctx, `INSERT INTO projects (`+projectCols+`)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -155,6 +161,9 @@ func (s *Store) CreateProject(ctx context.Context, in content.ProjectInput) (con
 }
 
 func (s *Store) UpdateProject(ctx context.Context, id string, in content.ProjectInput) (content.Project, error) {
+	if err := s.requireImage(ctx, in.CoverMediaID); err != nil {
+		return content.Project{}, err
+	}
 	cur, err := s.GetProject(ctx, id)
 	if err != nil {
 		return cur, err
@@ -249,6 +258,9 @@ func (s *Store) CreatePost(ctx context.Context, in content.PostInput) (content.P
 	if in.Pinned && !in.Cornerstone {
 		return content.Post{}, ErrPinNeedsCornerstone
 	}
+	if err := s.requireImage(ctx, in.CoverMediaID); err != nil {
+		return content.Post{}, err
+	}
 	id, now := newID(), fmtTime(s.now())
 	_, err := s.db.ExecContext(ctx, `INSERT INTO posts (`+postCols+`)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -263,6 +275,9 @@ func (s *Store) CreatePost(ctx context.Context, in content.PostInput) (content.P
 func (s *Store) UpdatePost(ctx context.Context, id string, in content.PostInput) (content.Post, error) {
 	if in.Pinned && !in.Cornerstone {
 		return content.Post{}, ErrPinNeedsCornerstone
+	}
+	if err := s.requireImage(ctx, in.CoverMediaID); err != nil {
+		return content.Post{}, err
 	}
 	cur, err := s.GetPost(ctx, id)
 	if err != nil {

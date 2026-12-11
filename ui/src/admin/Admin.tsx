@@ -15,7 +15,7 @@ const sections = [
   { to: "posts", label: "Writing" },
   { to: "experience", label: "Experience" },
   { to: "profile", label: "Profile" },
-  { to: "media", label: "Images" },
+  { to: "media", label: "Files" },
   { to: "passkeys", label: "Passkeys" },
 ];
 

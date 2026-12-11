@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { adminListMediaOptions, adminUploadMediaMutation } from "@/sdk/@tanstack/react-query.gen";
+import { IMAGE_ACCEPT, isImage } from "@/lib/files";
 import { errorMessage, mediaUrl } from "@/lib/util";
 
 export function Text({
@@ -134,7 +135,7 @@ export function ImagePicker({
             onChange={(e) => onChange(e.target.value || undefined)}
           >
             <option value="">No image</option>
-            {data?.items.map((m) => (
+            {data?.items.filter(isImage).map((m) => (
               <option key={m.id} value={m.id}>
                 {m.alt || m.id.slice(0, 12)}
               </option>
@@ -142,7 +143,7 @@ export function ImagePicker({
           </select>
           <input
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
+            accept={IMAGE_ACCEPT}
             className="text-[0.85rem]"
             onChange={(e) => {
               const file = e.target.files?.[0];

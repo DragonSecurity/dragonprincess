@@ -2,11 +2,13 @@ package api
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
 
+	"github.com/DragonSecurity/dragonprincess/internal/attach"
 	"github.com/DragonSecurity/dragonprincess/internal/content"
 	"github.com/DragonSecurity/dragonprincess/internal/markdown"
 	"github.com/DragonSecurity/dragonprincess/internal/store"
@@ -68,8 +70,12 @@ func crud[T, I any](api huma.API, r resource[T, I]) {
 	})
 }
 
-// Upload limits: raster images only. SVG is refused because it can carry script.
-const maxUpload = 8 << 20
+// Upload limits. Images are raster only: SVG is refused because it can carry
+// script. Documents go through attach.Inspect, which refuses active content.
+const (
+	maxImage    = 8 << 20
+	maxDocument = 32 << 20
+)
 
 var allowedImages = map[string]bool{
 	"image/png": true, "image/jpeg": true, "image/webp": true, "image/gif": true,
@@ -85,7 +91,7 @@ type (
 )
 
 type uploadForm struct {
-	File huma.FormFile `form:"file" required:"true" doc:"PNG, JPEG, WebP or GIF, up to 8 MiB"`
+	File huma.FormFile `form:"file" required:"true" doc:"A PNG, JPEG, WebP or GIF image up to 8 MiB, or a PDF, Word, Excel, PowerPoint or OpenDocument file up to 32 MiB"`
 	Alt  string        `form:"alt" required:"false" maxLength:"300"`
 }
 
@@ -130,30 +136,43 @@ func (s *server) registerAdmin(api huma.API) {
 	})
 
 	// --- media ---
-	huma.Register(api, op("admin-list-media", http.MethodGet, "/api/admin/media", "List uploaded images"),
+	huma.Register(api, op("admin-list-media", http.MethodGet, "/api/admin/media", "List uploaded images and documents"),
 		func(ctx context.Context, _ *struct{}) (*bodyOut[List[content.Media]], error) {
 			return list(st.ListMedia(ctx))
 		})
-	upload := op("admin-upload-media", http.MethodPost, "/api/admin/media", "Upload an image")
-	upload.MaxBodyBytes = maxUpload + 64<<10
+	upload := op("admin-upload-media", http.MethodPost, "/api/admin/media", "Upload an image or document")
+	upload.MaxBodyBytes = maxDocument + 64<<10
 	upload.DefaultStatus = http.StatusCreated
 	huma.Register(api, upload, func(ctx context.Context, in *struct {
 		RawBody huma.MultipartFormFiles[uploadForm]
 	}) (*bodyOut[content.Media], error) {
 		form := in.RawBody.Data()
-		data, err := io.ReadAll(io.LimitReader(form.File, maxUpload+1))
+		data, err := io.ReadAll(io.LimitReader(form.File, maxDocument+1))
 		if err != nil {
 			return nil, huma.Error400BadRequest("could not read upload")
 		}
-		if len(data) > maxUpload {
-			return nil, huma.Error413RequestEntityTooLarge("image larger than 8 MiB")
+		if len(data) > maxDocument {
+			return nil, huma.Error413RequestEntityTooLarge("file larger than 32 MiB")
 		}
-		// Trust the bytes, not the client's declared type.
-		ct := http.DetectContentType(data)
-		if !allowedImages[ct] {
-			return nil, huma.Error415UnsupportedMediaType("only PNG, JPEG, WebP or GIF images are accepted")
+		// Trust the bytes, never the client's file name or declared type.
+		ct, filename := http.DetectContentType(data), ""
+		switch {
+		case allowedImages[ct]:
+			if len(data) > maxImage {
+				return nil, huma.Error413RequestEntityTooLarge("image larger than 8 MiB")
+			}
+		default:
+			kind, err := attach.Inspect(data)
+			var rej *attach.Rejection
+			if errors.As(err, &rej) {
+				return nil, huma.Error415UnsupportedMediaType("not accepted: " + rej.Reason)
+			}
+			if err != nil {
+				return nil, mapErr(err)
+			}
+			ct, filename = kind.ContentType, attach.CleanName(form.File.Filename, kind)
 		}
-		m, err := st.PutMedia(ctx, ct, form.Alt, data)
+		m, err := st.PutMedia(ctx, ct, form.Alt, filename, data)
 		return &bodyOut[content.Media]{Body: m}, mapErr(err)
 	})
 	delMedia := op("admin-delete-media", http.MethodDelete, "/api/admin/media/{id}", "Delete an image")

@@ -147,6 +147,10 @@ export type Media = {
   contentType: string;
   createdAt: string;
   /**
+   * Download name for documents; empty for images
+   */
+  filename: string;
+  /**
    * sha256 of the bytes; also the URL: /media/{id}
    */
   id: string;
@@ -588,7 +592,7 @@ export type AdminUploadMediaData = {
   body?: {
     alt?: string;
     /**
-     * PNG, JPEG, WebP or GIF, up to 8 MiB
+     * A PNG, JPEG, WebP or GIF image up to 8 MiB, or a PDF, Word, Excel, PowerPoint or OpenDocument file up to 32 MiB
      */
     file: Blob | File;
   };
