@@ -22,7 +22,7 @@
 # backups are written but restores fail.
 services:
     app:
-        image: ghcr.io/dragonsecurity/dragonprincess:latest
+        image: ghcr.io/dragonsecurity/dragonprincess:v0.2.0@sha256:38c1bb8295fd4b21d62227477aaa93fe67632390f138d9e2bcb5b2a5d151cec3
         environment:
             DP_BASE_URL: https://dragonprincess.info
             DP_OWNER_NAME: dragonprincess
