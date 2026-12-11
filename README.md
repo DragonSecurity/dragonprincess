@@ -80,9 +80,9 @@ gh attestation verify oci://ghcr.io/OWNER/REPO:vX.Y.Z --repo OWNER/REPO
 
 Run it with `DP_BASE_URL=https://dragonprincess.info` and a volume on `/data`,
 behind anything that terminates TLS. `deploy/compose.yml` adds a Litestream
-sidecar. `deploy/coolify.yml` is the same for Coolify, which keeps no config
-files: Litestream writes its own at startup. Its header lists what to set in
-the Coolify UI.
+sidecar. `deploy/compose.coolify.yml` is the same for Coolify, which keeps no
+config files: Litestream writes its own at startup. Its header lists what to
+set in the Coolify UI. (The `compose` prefix is what lets Renovate find it.)
 
 The runtime image is distroless: no shell. You don't need one. `exec` runs
 the binary directly with the container's environment:
