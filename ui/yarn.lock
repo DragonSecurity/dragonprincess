@@ -691,10 +691,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@simplewebauthn/browser@npm:^14.0.0":
-  version: 14.0.0
-  resolution: "@simplewebauthn/browser@npm:14.0.0"
-  checksum: 10/b27c5ff04c35ba2491aea4b59d5852f2ef7ffa58bcc58c71dc17f86573223e71ae82fdc3ed232dc1864f2a0aa12d71548715a6ba01298f7ff8d92b53db24153f
+"@simplewebauthn/browser@npm:^14.2.0":
+  version: 14.2.0
+  resolution: "@simplewebauthn/browser@npm:14.2.0"
+  checksum: 10/e3409f280fce287a04dc053b5ecf9008ab4d81c3e77729f5beb2809237a7de3ac886509c5dbc6f2e3f00f38207c5d61aaac4114071b6a5a0a85b113884b79a2f
   languageName: node
   linkType: hard
 
@@ -1147,7 +1147,7 @@ __metadata:
     "@fontsource/gloock": "npm:^5.3.1"
     "@hey-api/openapi-ts": "npm:0.99.0"
     "@lezer/highlight": "npm:^1.2.5"
-    "@simplewebauthn/browser": "npm:^14.0.0"
+    "@simplewebauthn/browser": "npm:^14.2.0"
     "@tailwindcss/vite": "npm:4.3.5"
     "@tanstack/react-query": "npm:^5.108.7"
     "@types/node": "npm:26.6.11"
