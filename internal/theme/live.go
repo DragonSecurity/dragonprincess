@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"io/fs"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -25,6 +26,9 @@ new EventSource("` + liveEvents + `").onmessage = (e) => {
 };
 `
 
+var liveTmpl = template.Must(template.New("live").Parse(
+	`<script src="{{.Src}}" data-version="{{.Version}}" defer></script>`))
+
 // Live reports whether the theme is being edited on disk.
 func (t *Theme) Live() bool { return t.opts.Live }
 
@@ -35,7 +39,9 @@ func (t *Theme) LiveTag() template.HTML {
 	if !t.opts.Live {
 		return ""
 	}
-	return template.HTML(`<script src="` + liveScript + `" data-version="` + t.fingerprint() + `" defer></script>`)
+	var b strings.Builder
+	_ = liveTmpl.Execute(&b, struct{ Src, Version string }{liveScript, t.fingerprint()})
+	return template.HTML(b.String())
 }
 
 // fingerprint changes when any file in the theme is added, removed or saved.

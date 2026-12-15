@@ -6,7 +6,6 @@ import (
 	"html/template"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"path"
 	"strings"
 	"time"
@@ -56,32 +55,27 @@ type writingView struct {
 }
 
 type postView struct {
-	URL            string
+	Slug           string
 	Title          string
 	Summary        string
 	Published      time.Time
 	ReadingMinutes int
 	Cornerstone    bool
 	CoverURL       string
-	Tags           []tagView
+	Tags           []string
 	Body           template.HTML // only on the post page
 }
 
-type tagView struct{ Name, URL string }
-
 func viewPost(p content.Post) postView {
 	v := postView{
-		URL: "/writing/" + p.Slug, Title: p.Title, Summary: p.Summary,
-		ReadingMinutes: p.ReadingMinutes, Cornerstone: p.Cornerstone,
+		Slug: p.Slug, Title: p.Title, Summary: p.Summary,
+		ReadingMinutes: p.ReadingMinutes, Cornerstone: p.Cornerstone, Tags: p.Tags,
 	}
 	if p.PublishedAt != nil {
 		v.Published = *p.PublishedAt
 	}
 	if p.CoverMediaID != nil {
 		v.CoverURL = "/media/" + *p.CoverMediaID
-	}
-	for _, t := range p.Tags {
-		v.Tags = append(v.Tags, tagView{Name: t, URL: "/writing?tag=" + url.QueryEscape(t)})
 	}
 	return v
 }

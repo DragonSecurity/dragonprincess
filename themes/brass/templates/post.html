@@ -9,7 +9,7 @@
   {{with .CoverURL}}<img class="cover" src="{{.}}" alt="">{{end}}
   <div class="prose">{{.Body}}</div>
   {{with .Tags}}
-  <p class="tags">Filed under {{range $i, $t := .}}{{if $i}}, {{end}}<a href="{{$t.URL}}">{{$t.Name}}</a>{{end}}</p>
+  <p class="tags">Filed under {{range $i, $t := .}}{{if $i}}, {{end}}<a href="/writing?tag={{$t}}">{{$t}}</a>{{end}}</p>
   {{end}}
 </article>
 {{end}}

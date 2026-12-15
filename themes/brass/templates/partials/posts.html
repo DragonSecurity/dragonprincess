@@ -7,7 +7,7 @@
   {{range .}}
   <li>
     {{template "post-meta" .}}
-    <h3><a href="{{.URL}}">{{.Title}}</a></h3>
+    <h3><a href="/writing/{{.Slug}}">{{.Title}}</a></h3>
     {{with .Summary}}<p class="summary">{{.}}</p>{{end}}
   </li>
   {{end}}
@@ -18,9 +18,9 @@
 <ul class="posts">
   {{range .}}
   <li>
-    <div{{if .Cornerstone}} class="cornerstone"{{end}}>
+    <div class="{{if .Cornerstone}}cornerstone{{end}}">
       {{template "post-meta" .}}
-      <h2><a href="{{.URL}}">{{.Title}}</a></h2>
+      <h2><a href="/writing/{{.Slug}}">{{.Title}}</a></h2>
       {{with .Summary}}<p class="summary">{{.}}</p>{{end}}
     </div>
   </li>

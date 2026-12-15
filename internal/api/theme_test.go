@@ -93,7 +93,7 @@ func TestThemedPages(t *testing.T) {
 			"/writing":                    {"Plain post", "Corner post", "About plain", "4 March 2026", `datetime="2026-03-04T12:00:00Z"`},
 			"/writing/":                   {"Plain post"},
 			"/writing?tag=c%2B%2B+%26+go": {"Plain post", "Filed under c++ & go"},
-			"/writing/plain":              {"<h1>Plain post</h1>", "<em>body</em>", "1 min read", `href="/writing?tag=c%2B%2B+%26+go"`},
+			"/writing/plain":              {"<h1>Plain post</h1>", "<em>body</em>", "1 min read", `href="/writing?tag=c%2b%2b%20%26%20go"`},
 		} {
 			w := e.do("GET", p, nil)
 			if w.Code != http.StatusOK || strings.Contains(w.Body.String(), `id="root"`) {

@@ -33,7 +33,7 @@ that is incomplete or does not parse stops the server from starting.
 | `.Status` | all | HTTP status |
 | `.Home` | home | `Profile`, `Bio`, `Current` role, `Pinned`, `Recent`, `Projects` |
 | `.Writing` | writing | `Tag` (when filtering), `Cornerstone`, `Posts` (the rest) |
-| `.Post` | post | `URL`, `Title`, `Summary`, `Published`, `ReadingMinutes`, `Cornerstone`, `CoverURL`, `Tags`, `Body` |
+| `.Post` | post | `Slug`, `Title`, `Summary`, `Published`, `ReadingMinutes`, `Cornerstone`, `CoverURL`, `Tags`, `Body` |
 
 The exact types are at the top of `internal/web/site.go`.
 
@@ -46,6 +46,8 @@ The exact types are at the top of `internal/web/site.go`.
 
 ## Rules
 
+- Link posts as `/writing/{{.Slug}}` and tags as `/writing?tag={{.}}`. Go escapes
+  each value for where it lands, and the fixed prefix keeps the link on-site.
 - Scripts go in `assets/`. The Content-Security-Policy blocks inline ones.
 - Templates only ever receive published content.
 - The tests in `internal/api/theme_test.go` run against every theme here.

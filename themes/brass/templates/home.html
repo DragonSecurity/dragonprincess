@@ -75,7 +75,7 @@
     {{range .}}
     <li>
       <time datetime="{{isodate .Published}}">{{date .Published}}</time>
-      <a href="{{.URL}}">{{.Title}}</a>
+      <a href="/writing/{{.Slug}}">{{.Title}}</a>
     </li>
     {{end}}
   </ul>

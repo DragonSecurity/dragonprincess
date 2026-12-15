@@ -161,7 +161,7 @@ main {
 .site-header li a:hover {
   color: var(--color-vellum);
 }
-.site-header li a[aria-current] {
+.site-header li a[aria-current="page"] {
   color: var(--color-vellum);
   text-decoration: underline 2px var(--color-brass);
 }
