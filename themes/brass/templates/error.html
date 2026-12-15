@@ -1,0 +1,11 @@
+{{define "main"}}
+<div class="error">
+  {{if eq .Status 404}}
+  <h1>That post isn't here</h1>
+  <p>It may have moved or not be published yet. <a href="/writing">See all writing</a></p>
+  {{else}}
+  <h1>Something went wrong</h1>
+  <p>That's on this end. Try again in a moment.</p>
+  {{end}}
+</div>
+{{end}}

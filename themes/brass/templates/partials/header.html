@@ -1,0 +1,13 @@
+{{define "header"}}
+<header class="site-header">
+  <a href="/" class="site-name">{{or .Site.Name "dragonprincess"}}</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="/projects">Projects</a></li>
+      <li><a href="/writing" aria-current="{{if eq .Section "writing"}}page{{else}}false{{end}}">Writing</a></li>
+      <li><a href="/cv">CV</a></li>
+      <li><a href="/colophon">Colophon</a></li>
+    </ul>
+  </nav>
+</header>
+{{end}}

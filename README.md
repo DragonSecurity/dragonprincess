@@ -20,6 +20,9 @@ Go structs ─▶ Huma operations ─▶ docs/openapi.json ─▶ Hey API SDK �
   and JSON-LD into the SPA shell from CMS data, and serves `sitemap.xml`,
   `rss.xml` and `robots.txt`. Unknown routes and unpublished content return
   real 404s.
+- **Themes**: with `DP_THEME` set, Go renders the home, writing list and post
+  pages from a folder in `themes/`, and those pages need no JavaScript. React
+  serves the rest. See `themes/README.md`.
 - **Passkey-only admin** for a single owner, with no passwords. The first passkey is
   enrolled with a one-time link from `dragonprincess owner enroll`, which
   needs shell access to the server. Sessions are HttpOnly SameSite=Strict
@@ -111,8 +114,10 @@ internal/content     The content model. These types are the API contract
 internal/store       SQLite (modernc, CGO-free), embedded goose migrations
 internal/api         Huma operations, auth middleware, security headers
 internal/auth        WebAuthn ceremonies and sessions
-internal/web         Embedded SPA, meta injection, sitemap/RSS
+internal/web         Themed pages, embedded SPA, meta injection, sitemap/RSS
+internal/theme       Theme engine: load, render, assets, live reload
 internal/markdown    Render + sanitize
+themes/              One folder per theme, embedded in the binary
 docs/openapi.json    Generated, committed
 ui/                  Vite + React 19 + Tailwind 4; ui/src/sdk is generated
 ```

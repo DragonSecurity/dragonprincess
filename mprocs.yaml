@@ -1,6 +1,6 @@
 procs:
   api:
-    shell: go run . serve
+    shell: go run -buildvcs=true . serve # go run leaves out the git commit by default
     env:
       DP_FRONTEND: proxy
   ui:

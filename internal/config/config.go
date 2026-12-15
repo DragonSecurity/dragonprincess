@@ -20,8 +20,11 @@ type Config struct {
 	DataDir string
 	// Frontend is "embed" (serve the built UI from the binary), "proxy" (dev:
 	// forward to Vite) or "none" (API only).
-	Frontend   string
-	ViteURL    string
+	Frontend string
+	ViteURL  string
+	// Theme is the folder under themes/ that renders the home and writing
+	// pages. Empty leaves them to the React UI.
+	Theme      string
 	SiteName   string
 	OwnerName  string
 	Production bool
@@ -41,6 +44,7 @@ func Load() (Config, error) {
 		DataDir:   env("DP_DATA_DIR", "./data"),
 		Frontend:  strings.ToLower(env("DP_FRONTEND", "embed")),
 		ViteURL:   env("DP_VITE_URL", "http://localhost:5173"),
+		Theme:     env("DP_THEME", ""),
 		SiteName:  env("DP_SITE_NAME", "dragonprincess.info"),
 		OwnerName: env("DP_OWNER_NAME", "owner"),
 	}

@@ -1,0 +1,89 @@
+{{define "main"}}
+{{with .Home}}
+<section class="hero">
+  {{if setting "hero_scales"}}<div aria-hidden="true" class="scales"></div>{{end}}
+  <div class="hero-text">
+    <h1>{{or .Profile.Name "dragonprincess"}}</h1>
+    {{with .Profile.Headline}}<p class="headline">{{.}}</p>{{end}}
+    <div class="facts">
+      {{/* html/template blocks javascript: URLs here, and the API only accepts http(s) or mailto. */}}
+      {{/* nosemgrep: generic.html-templates.security.var-in-href.var-in-href */}}
+      {{with .Current}}<p>{{.Role}} at {{if .URL}}<a href="{{.URL}}">{{.Organization}}</a>{{else}}{{.Organization}}{{end}}</p>{{end}}
+      {{with .Profile.Location}}<p>{{.}}</p>{{end}}
+      {{with .Profile.Availability}}<p class="availability">{{.}}</p>{{end}}
+    </div>
+  </div>
+</section>
+
+{{with .Pinned}}
+<section class="pinned" aria-labelledby="pinned">
+  <div class="section-head">
+    <h2 id="pinned">Start here</h2>
+    <a href="/writing">All writing</a>
+  </div>
+  {{template "posts-h3" .}}
+</section>
+{{end}}
+
+<div class="about">
+  <div>
+    {{with .Bio}}<div class="prose">{{.}}</div>{{end}}
+    {{with .Profile.Links}}
+    <ul class="links">
+      {{/* html/template blocks javascript: URLs here, and the API only accepts http(s) or mailto. */}}
+      {{/* nosemgrep: generic.html-templates.security.var-in-href.var-in-href */}}
+      {{range .}}<li><a href="{{.URL}}" rel="noopener" target="_blank">{{.Label}}</a></li>{{end}}
+    </ul>
+    {{end}}
+  </div>
+  {{with .Profile.Skills}}
+  <aside class="skills" aria-label="Skills">
+    {{range .}}
+    <div>
+      <h2>{{.Name}}</h2>
+      <p>{{join .Items}}</p>
+    </div>
+    {{end}}
+  </aside>
+  {{end}}
+</div>
+
+{{with .Projects}}
+<section class="block" aria-labelledby="featured">
+  <div class="section-head">
+    <h2 id="featured">Selected work</h2>
+    <a href="/projects">All projects</a>
+  </div>
+  <ul class="projects">
+    {{range .}}
+    <li>
+      <div>
+        <h3><a href="/projects/{{.Slug}}">{{.Title}}</a></h3>
+        <p class="summary">{{.Summary}}</p>
+        {{with .Stack}}<p class="stack">{{join .}}</p>{{end}}
+      </div>
+      {{with .CoverMediaID}}<img src="/media/{{.}}" alt="" loading="lazy">{{end}}
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+
+{{with .Recent}}
+<section class="block" aria-labelledby="recent">
+  <div class="section-head">
+    <h2 id="recent">Recent writing</h2>
+    <a href="/writing">Everything</a>
+  </div>
+  <ul class="recent">
+    {{range .}}
+    <li>
+      <time datetime="{{isodate .Published}}">{{date .Published}}</time>
+      <a href="/writing/{{.Slug}}">{{.Title}}</a>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+{{end}}
+{{end}}

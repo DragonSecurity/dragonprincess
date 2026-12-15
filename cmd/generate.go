@@ -60,7 +60,13 @@ func init() {
 			if err := markdown.WriteCSS(&buf); err != nil {
 				return err
 			}
-			return writeFile("ui/src/styles/chroma.css", buf.Bytes())
+			// The React UI and each theme style code blocks on their own.
+			for _, path := range []string{"ui/src/styles/chroma.css", "themes/brass/assets/css/chroma.css"} {
+				if err := writeFile(path, buf.Bytes()); err != nil {
+					return err
+				}
+			}
+			return nil
 		},
 	})
 

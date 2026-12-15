@@ -1,0 +1,33 @@
+{{/* Lists of posts with date, title and summary: one under a section heading
+     (titles are h3), one directly under the page title (h2). In the second,
+     which mixes both kinds, cornerstone posts get a brass rule. */}}
+
+{{define "posts-h3"}}
+<ul class="posts">
+  {{range .}}
+  <li>
+    {{template "post-meta" .}}
+    <h3><a href="/writing/{{.Slug}}">{{.Title}}</a></h3>
+    {{with .Summary}}<p class="summary">{{.}}</p>{{end}}
+  </li>
+  {{end}}
+</ul>
+{{end}}
+
+{{define "posts-h2"}}
+<ul class="posts">
+  {{range .}}
+  <li>
+    <div class="{{if .Cornerstone}}cornerstone{{end}}">
+      {{template "post-meta" .}}
+      <h2><a href="/writing/{{.Slug}}">{{.Title}}</a></h2>
+      {{with .Summary}}<p class="summary">{{.}}</p>{{end}}
+    </div>
+  </li>
+  {{end}}
+</ul>
+{{end}}
+
+{{define "post-meta"}}
+<p class="meta"><time datetime="{{isodate .Published}}">{{date .Published}}</time>, {{.ReadingMinutes}} min read</p>
+{{end}}

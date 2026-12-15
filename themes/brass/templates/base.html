@@ -1,0 +1,22 @@
+{{define "base"}}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171026">
+    <link rel="icon" href="{{asset "favicon.svg"}}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{asset "css/fonts.css"}}">
+    <link rel="stylesheet" href="{{asset "css/theme.css"}}">
+    <link rel="stylesheet" href="{{asset "css/chroma.css"}}">
+    {{.Head}}
+  </head>
+  <body>
+    <div class="page">
+      <a href="#main" class="skip">Skip to content</a>
+      {{template "header" .}}
+      <main id="main">{{block "main" .}}{{end}}</main>
+      {{template "footer" .}}
+    </div>
+  </body>
+</html>
+{{end}}
