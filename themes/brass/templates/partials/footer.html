@@ -1,0 +1,9 @@
+{{define "footer"}}
+<footer class="site-footer">
+  <p>© {{.Site.Year}} {{.Site.Name}}</p>
+  <p>
+    Served by one Go binary{{with .Site.Commit}} built from <a href="/colophon" class="quiet">{{.}}</a>{{end}}.
+    <a href="/colophon">How it's built</a>
+  </p>
+</footer>
+{{end}}

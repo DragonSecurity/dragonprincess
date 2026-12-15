@@ -5,13 +5,8 @@ import (
 	"strings"
 
 	"github.com/DragonSecurity/dragonprincess/internal/config"
+	"github.com/DragonSecurity/dragonprincess/internal/web"
 )
-
-// csp allows only same-origin script. Inline styles stay allowed for the
-// React UI's style props; images may come from https for embedded markdown.
-const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-	"img-src 'self' data: https:; font-src 'self'; connect-src 'self'; object-src 'none'; " +
-	"base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 func securityHeaders(cfg config.Config) func(http.Handler) http.Handler {
 	origin := cfg.Origin()
@@ -27,7 +22,7 @@ func securityHeaders(cfg config.Config) func(http.Handler) http.Handler {
 			// Vite's dev server injects inline scripts and a websocket; only the
 			// built UI runs under the strict policy. Huma's docs page sets its own.
 			if cfg.Frontend != "proxy" {
-				h.Set("Content-Security-Policy", csp)
+				h.Set("Content-Security-Policy", web.CSP)
 			}
 			if cfg.Secure() {
 				h.Set("Strict-Transport-Security", "max-age=63072000; includeSubDomains")

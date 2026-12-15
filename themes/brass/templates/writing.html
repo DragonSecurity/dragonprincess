@@ -1,0 +1,30 @@
+{{define "main"}}
+{{with .Writing}}
+<div class="page-head">
+  <h1>Writing</h1>
+  {{if .Tag}}
+  <p>Filed under {{.Tag}}. <a href="/writing">Show everything</a></p>
+  {{else}}
+  <p>{{setting "writing_intro"}} Also available as <a href="/rss.xml">RSS</a>.</p>
+  {{end}}
+</div>
+
+{{if .Cornerstone}}
+<section class="start-here" aria-labelledby="cornerstone">
+  <h2 id="cornerstone">Start here</h2>
+  <p class="summary">The longer pieces the rest of this builds on.</p>
+  {{template "posts-h3" .Cornerstone}}
+</section>
+{{with .Posts}}
+<section aria-labelledby="all">
+  <h2 id="all">Everything else</h2>
+  {{template "posts-h3" .}}
+</section>
+{{end}}
+{{else if .Posts}}
+{{template "posts-h2" .Posts}}
+{{else}}
+<p class="empty">Nothing published here yet.</p>
+{{end}}
+{{end}}
+{{end}}

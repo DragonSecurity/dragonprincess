@@ -1,0 +1,16 @@
+{{define "main"}}
+{{with .Post}}
+<article class="post">
+  <header>
+    {{template "post-meta" .}}
+    <h1>{{.Title}}</h1>
+    {{with .Summary}}<p class="lede">{{.}}</p>{{end}}
+  </header>
+  {{with .CoverURL}}<img class="cover" src="{{.}}" alt="">{{end}}
+  <div class="prose">{{.Body}}</div>
+  {{with .Tags}}
+  <p class="tags">Filed under {{range $i, $t := .}}{{if $i}}, {{end}}<a href="{{$t.URL}}">{{$t.Name}}</a>{{end}}</p>
+  {{end}}
+</article>
+{{end}}
+{{end}}

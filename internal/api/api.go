@@ -18,6 +18,7 @@ import (
 	"github.com/DragonSecurity/dragonprincess/internal/buildinfo"
 	"github.com/DragonSecurity/dragonprincess/internal/config"
 	"github.com/DragonSecurity/dragonprincess/internal/store"
+	"github.com/DragonSecurity/dragonprincess/internal/theme"
 	"github.com/DragonSecurity/dragonprincess/internal/web"
 )
 
@@ -31,6 +32,7 @@ const securityScheme = "session"
 type Deps struct {
 	Store *store.Store
 	Auth  *auth.Service
+	Theme *theme.Theme // nil: React renders every page
 }
 
 type server struct {
@@ -76,7 +78,7 @@ func New(cfg config.Config, deps Deps) (http.Handler, huma.API) {
 	})
 
 	if s.st != nil {
-		web.Mount(r, cfg, s.st)
+		web.Mount(r, cfg, s.st, deps.Theme)
 	}
 	return r, api
 }

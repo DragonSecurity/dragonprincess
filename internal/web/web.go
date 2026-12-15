@@ -1,5 +1,7 @@
-// Package web serves the React UI. In embed mode the built SPA ships inside
-// the binary, and every HTML response gets route-specific <head> tags (title,
+// Package web serves the public site and the React UI. With a theme, the pages
+// it covers are rendered in Go (site.go) and React serves the rest; without
+// one, React serves everything. In embed mode the built SPA ships inside the
+// binary, and every HTML response gets route-specific <head> tags (title,
 // description, Open Graph, JSON-LD) taken from the CMS, so crawlers and link
 // unfurlers see real content without server-side React.
 package web
@@ -20,6 +22,7 @@ import (
 
 	"github.com/DragonSecurity/dragonprincess/internal/config"
 	"github.com/DragonSecurity/dragonprincess/internal/store"
+	"github.com/DragonSecurity/dragonprincess/internal/theme"
 )
 
 //go:embed all:webdist
@@ -31,27 +34,41 @@ const (
 	headEnd   = "<!--/dp:head-->"
 )
 
-// Mount attaches the SEO documents and the frontend to the router.
-func Mount(r chi.Router, cfg config.Config, st *store.Store) {
+// CSP allows only same-origin script. Inline styles stay allowed for the
+// React UI's style props; images may come from https for embedded markdown.
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+	"img-src 'self' data: https:; font-src 'self'; connect-src 'self'; object-src 'none'; " +
+	"base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+// Mount attaches the SEO documents and the frontend to the router. A nil
+// theme leaves every page to React.
+func Mount(r chi.Router, cfg config.Config, st *store.Store, th *theme.Theme) {
 	seo := &seo{cfg: cfg, st: st}
 	r.Get("/robots.txt", seo.robots)
 	r.Get("/sitemap.xml", seo.sitemap)
 	r.Get("/rss.xml", seo.rss)
 
+	themed := func(next http.Handler) http.HandlerFunc {
+		if th == nil {
+			return next.ServeHTTP
+		}
+		return (&site{th: th, seo: seo, next: next}).ServeHTTP
+	}
+
 	switch cfg.Frontend {
 	case "proxy":
 		target, _ := url.Parse(cfg.ViteURL)
 		proxy := httputil.NewSingleHostReverseProxy(target)
-		r.NotFound(func(w http.ResponseWriter, req *http.Request) {
+		r.NotFound(themed(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 			if strings.HasPrefix(req.URL.Path, "/api/") {
 				http.NotFound(w, req)
 				return
 			}
 			proxy.ServeHTTP(w, req) // websocket upgrades (HMR) pass through
-		})
+		})))
 	case "embed":
 		dist, _ := fs.Sub(webdist, "webdist")
-		r.NotFound(spa(dist, seo).ServeHTTP)
+		r.NotFound(themed(spa(dist, seo)))
 	}
 }
 

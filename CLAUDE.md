@@ -35,6 +35,11 @@ generated SDK. See README.md for the architecture.
   Hey API needs the JS compiler API, which TS 7 doesn't ship.
 - **Admin links are absolute** (`/admin/...`). `Admin` mounts at `admin/*`, and
   relative paths in a splat route resolve against the full URL, so they nest.
+- **Themes** (`themes/<name>/`, chosen by `DP_THEME`) render `/`, `/writing` and
+  `/writing/{slug}` in Go; see `themes/README.md`. Templates get view data from
+  `internal/web/site.go`, never the store. Only `markdown.Render` or `headTmpl`
+  output may become `template.HTML`. React links to those routes need
+  `reloadDocument`, or they bypass the theme.
 - Design tokens live in `ui/src/styles/app.css`. Brass is for structure only,
   lilac for interaction only, ember for errors.
 

@@ -1,0 +1,613 @@
+/*
+ * Brass, the default theme. The vault: deep violet ground, cool vellum text.
+ * Two accents with fixed jobs: brass gold is structure (rules, the hero's
+ * scales); lilac is interaction (links, focus). Ember is for warnings.
+ */
+:root {
+  --color-hoard: #171026;
+  --color-vault: #211835;
+  --color-vault-hi: #33284d;
+  --color-vellum: #ede7f5;
+  --color-mist: #aa9fc3;
+  --color-brass: #d4ad55;
+  --color-lilac: #c8a6ff;
+  --color-ember: #ff8f7e;
+
+  --font-display: "Gloock", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Scale from a 1.25 ratio on an 18px body. */
+  --text-step--1: 0.9rem;
+  --text-step-0: 1.125rem;
+  --text-step-1: 1.4rem;
+  --text-step-2: 1.76rem;
+  --text-step-3: 2.2rem;
+  --text-step-4: 2.75rem;
+  --text-hero: clamp(3.4rem, 11vw, 8.5rem);
+
+  --gutter: 1.25rem;
+}
+
+/* --- reset and elements --- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+html {
+  background: var(--color-hoard);
+  color: var(--color-vellum);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  font-size: var(--text-step-0);
+  line-height: 1.6;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+a {
+  color: var(--color-lilac);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+ul,
+ol {
+  list-style: none;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+hr {
+  height: 0;
+  border-top-width: 1px;
+}
+sub,
+sup {
+  position: relative;
+  font-size: 75%;
+  line-height: 0;
+  vertical-align: baseline;
+}
+sub {
+  bottom: -0.25em;
+}
+sup {
+  top: -0.5em;
+}
+:focus-visible {
+  outline: 2px solid var(--color-lilac);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+::selection {
+  background: var(--color-lilac);
+  color: var(--color-hoard);
+}
+
+/* --- frame --- */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+main {
+  flex: 1;
+  padding-bottom: 6rem;
+}
+.skip {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.5rem;
+  background: var(--color-vault);
+}
+.skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.5rem;
+}
+.site-name {
+  font-family: var(--font-display);
+  font-size: var(--text-step-1);
+  color: var(--color-vellum);
+  text-decoration: none;
+}
+.site-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: var(--text-step--1);
+}
+.site-header li a {
+  color: var(--color-mist);
+  text-decoration: none;
+}
+.site-header li a:hover {
+  color: var(--color-vellum);
+}
+.site-header li a[aria-current] {
+  color: var(--color-vellum);
+  text-decoration: underline 2px var(--color-brass);
+}
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--color-vault-hi);
+  font-size: var(--text-step--1);
+  color: var(--color-mist);
+}
+.quiet {
+  color: var(--color-mist);
+}
+
+/* --- shared pieces --- */
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.section-head h2,
+section > h2 {
+  font-size: var(--text-step-3);
+}
+.summary {
+  max-width: 60ch;
+  margin-top: 0.5rem;
+  color: var(--color-mist);
+}
+.meta {
+  font-size: var(--text-step--1);
+  color: var(--color-mist);
+}
+.posts {
+  max-width: 48rem;
+}
+.posts > li {
+  padding-block: 1.5rem;
+}
+.posts > li:not(:last-child) {
+  border-bottom: 1px solid var(--color-vault-hi);
+}
+.posts :is(h2, h3) {
+  margin-top: 0.25rem;
+  font-size: var(--text-step-2);
+}
+.posts :is(h2, h3) a {
+  color: var(--color-vellum);
+}
+.cornerstone {
+  padding-left: 1rem;
+  border-left: 2px solid var(--color-brass);
+}
+
+/* --- home --- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 2.5rem var(--gutter) 4rem;
+}
+.hero-text {
+  position: relative;
+}
+.hero h1 {
+  font-size: var(--text-hero);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.headline {
+  max-width: 34ch;
+  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: var(--text-step-2);
+  color: color-mix(in oklab, var(--color-vellum) 90%, transparent);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 2rem;
+  font-size: var(--text-step--1);
+  color: var(--color-mist);
+}
+.availability {
+  color: var(--color-vellum);
+}
+.pinned {
+  margin-bottom: 2rem;
+}
+.pinned .section-head {
+  margin-bottom: 0.5rem;
+}
+.about {
+  display: grid;
+  gap: 4rem;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 2rem;
+}
+.skills {
+  padding-left: 1.5rem;
+  border-left: 1px solid color-mix(in oklab, var(--color-brass) 40%, transparent);
+  font-size: var(--text-step--1);
+}
+.skills > * + * {
+  margin-top: 1.25rem;
+}
+.skills h2 {
+  font-family: var(--font-sans);
+  font-size: var(--text-step--1);
+  font-weight: 600;
+}
+.skills p {
+  color: var(--color-mist);
+}
+.block {
+  margin-top: 6rem;
+}
+.projects {
+  border-block: 1px solid var(--color-vault-hi);
+}
+.projects > li {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 2rem;
+}
+.projects > li:not(:last-child) {
+  border-bottom: 1px solid var(--color-vault-hi);
+}
+.projects h3 {
+  font-size: var(--text-step-2);
+}
+.projects h3 a {
+  color: var(--color-vellum);
+  text-decoration: none;
+}
+/* The whole row is the link's target. */
+.projects h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.projects > li:hover h3 a {
+  text-decoration: underline 1px var(--color-lilac);
+}
+.projects img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.stack {
+  margin-top: 0.75rem;
+  font-size: var(--text-step--1);
+  color: var(--color-mist);
+}
+.recent {
+  max-width: 48rem;
+}
+.recent > li {
+  display: flex;
+  flex-direction: column;
+}
+.recent > li + li {
+  margin-top: 1.25rem;
+}
+.recent time {
+  flex-shrink: 0;
+  font-size: var(--text-step--1);
+  color: var(--color-mist);
+}
+.recent a {
+  font-size: var(--text-step-1);
+  color: var(--color-vellum);
+}
+
+/* --- writing --- */
+
+.page-head {
+  max-width: 48rem;
+  margin-bottom: 3rem;
+  padding-top: 2rem;
+}
+.page-head h1 {
+  font-size: var(--text-step-4);
+}
+.page-head p {
+  max-width: 60ch;
+  margin-top: 1rem;
+  font-size: var(--text-step-1);
+  color: var(--color-mist);
+}
+.start-here {
+  margin-bottom: 4rem;
+}
+.empty {
+  color: var(--color-mist);
+}
+
+/* --- post --- */
+
+.post {
+  max-width: 68ch;
+}
+.post header {
+  padding-block: 2rem 2.5rem;
+}
+.post h1 {
+  margin-top: 0.75rem;
+  font-size: var(--text-step-4);
+}
+.post .lede {
+  margin-top: 1rem;
+  font-size: var(--text-step-1);
+  color: var(--color-mist);
+}
+.cover {
+  width: 100%;
+  margin-bottom: 2.5rem;
+  border-radius: 6px;
+}
+.tags {
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-vault-hi);
+  font-size: var(--text-step--1);
+  color: var(--color-mist);
+}
+
+/* --- error --- */
+
+.error {
+  padding-top: 4rem;
+}
+.error h1 {
+  font-size: var(--text-step-3);
+}
+.error p {
+  margin-top: 0.75rem;
+  color: var(--color-mist);
+}
+
+/* --- content --- */
+
+/* The one decorative element: overlapping dragon scales in brass,
+   faint enough to read as texture behind the name. */
+.scales {
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28'%3E%3Cg fill='none' stroke='%23d4ad55' stroke-width='1.2'%3E%3Cpath d='M0 28a24 24 0 0 1 48 0'/%3E%3Cpath d='M-24 14a24 24 0 0 1 48 0M24 14a24 24 0 0 1 48 0'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 48px 28px;
+  mask-image: linear-gradient(to right, transparent 0%, black 45%, black 100%);
+}
+
+/* Rendered markdown from the CMS (already sanitized server-side). */
+.prose {
+  max-width: 68ch;
+  font-size: var(--text-step-0);
+  line-height: 1.7;
+}
+.prose > * + * {
+  margin-top: 1.1em;
+}
+.prose h2 {
+  font-size: var(--text-step-2);
+  margin-top: 2em;
+}
+.prose h3 {
+  font-size: var(--text-step-1);
+  margin-top: 1.6em;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li::marker {
+  color: var(--color-brass);
+}
+.prose li + li {
+  margin-top: 0.35em;
+}
+.prose blockquote {
+  border-left: 2px solid var(--color-brass);
+  padding-left: 1.1em;
+  color: var(--color-mist);
+}
+/* Callouts (> [!TIP] etc.): a raised panel with a real-text label. Brass
+   frames the advisory kinds; ember marks the ones that prevent damage. */
+.prose .callout {
+  background: var(--color-vault);
+  border-left: 3px solid var(--color-brass);
+  border-radius: 0 6px 6px 0;
+  padding: 0.9em 1.2em;
+  color: var(--color-vellum);
+}
+.prose .callout > * + * {
+  margin-top: 0.6em;
+}
+.prose .callout-title {
+  font-family: var(--font-display);
+  font-size: var(--text-step-0);
+  color: var(--color-brass);
+}
+.prose .callout-important {
+  border-left-width: 6px;
+}
+.prose .callout-important .callout-title {
+  color: var(--color-vellum);
+}
+.prose .callout-warning,
+.prose .callout-caution {
+  border-left-color: var(--color-ember);
+}
+.prose .callout-warning .callout-title,
+.prose .callout-caution .callout-title {
+  color: var(--color-ember);
+}
+/* GFM task lists: checklists read as checklists, not bullets. */
+.prose li:has(> input[type="checkbox"]) {
+  list-style: none;
+  margin-left: -1.3em;
+}
+.prose li > input[type="checkbox"] {
+  appearance: none;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.6em;
+  translate: 0 0.12em;
+  border: 1.5px solid var(--color-brass);
+  border-radius: 3px;
+}
+.prose li > input[type="checkbox"]:checked {
+  background: var(--color-brass);
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+.prose :not(pre) > code {
+  background: var(--color-vault);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+.prose pre {
+  background: var(--color-vault) !important;
+  padding: 1em 1.2em;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.prose img {
+  border-radius: 6px;
+}
+.prose hr {
+  border-color: color-mix(in oklab, var(--color-brass) 40%, transparent);
+}
+.prose table {
+  border-collapse: collapse;
+  font-size: var(--text-step--1);
+  /* Wide reference tables scroll on their own instead of the page. */
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.prose th,
+.prose td {
+  border-bottom: 1px solid var(--color-vault-hi);
+  padding: 0.4em 0.8em 0.4em 0;
+  text-align: left;
+}
+
+/* --- wider screens --- */
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 2rem;
+  }
+  .hero {
+    padding-block: 5rem 6rem;
+  }
+  .headline {
+    font-size: var(--text-step-3);
+  }
+  .projects > li {
+    grid-template-columns: 1fr 16rem;
+    gap: 2.5rem;
+  }
+  .recent > li {
+    flex-direction: row;
+    align-items: baseline;
+    column-gap: 1.5rem;
+  }
+  .recent time {
+    width: 10rem;
+  }
+  .page-head,
+  .post header {
+    padding-top: 3.5rem;
+  }
+  .page-head h1 {
+    font-size: 3.5rem;
+  }
+  .post h1 {
+    font-size: 3.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .about {
+    grid-template-columns: minmax(0, 68ch) 1fr;
+    gap: 5rem;
+  }
+}
+
+@media print {
+  html {
+    background: white;
+    color: black;
+  }
+  .site-header,
+  .site-footer {
+    display: none;
+  }
+  a {
+    color: black;
+  }
+}

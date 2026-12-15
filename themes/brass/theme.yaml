@@ -1,0 +1,11 @@
+name: brass
+version: 1.0.0
+settings:
+  - key: writing_intro
+    label: Introduction on the writing page
+    type: text
+    default: Notes on building and breaking things.
+  - key: hero_scales
+    label: Show the dragon scales behind the name
+    type: bool
+    default: true
