@@ -1,0 +1,9 @@
+{{define "main"}}
+{{with .Projects}}
+<div class="page-head">
+  <h1>Projects</h1>
+  <p>{{setting "projects_intro"}}</p>
+</div>
+{{with .Projects}}{{template "projects" .}}{{else}}<p class="empty">No projects are published yet.</p>{{end}}
+{{end}}
+{{end}}

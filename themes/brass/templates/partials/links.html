@@ -1,0 +1,8 @@
+{{/* The profile's links. */}}
+{{define "links"}}
+<ul class="links">
+  {{/* html/template blocks javascript: URLs here, and the API only accepts http(s) or mailto. */}}
+  {{/* nosemgrep: generic.html-templates.security.var-in-href.var-in-href */}}
+  {{range .}}<li><a href="{{.URL}}" rel="noopener" target="_blank">{{.Label}}</a></li>{{end}}
+</ul>
+{{end}}

@@ -1,0 +1,105 @@
+{{define "main"}}
+{{with .Colophon}}
+<div class="page-head">
+  <h1>How this site is built</h1>
+  <p>This site is a small, complete example of how I like to build software: one source of truth, generated contracts, nothing hand-synced.</p>
+</div>
+
+<ol class="steps">
+  <li>
+    <p class="number" aria-hidden="true">1</p>
+    <h2>Go structs</h2>
+    <p>The content model is a set of Go types. Their struct tags hold the validation rules: slug patterns, http(s)-only links, length limits.</p>
+  </li>
+  <li>
+    <p class="number" aria-hidden="true">2</p>
+    <h2>Huma operations</h2>
+    <p>Every endpoint is a typed Huma operation. Huma validates each request against those tags and derives an OpenAPI 3.1 document from the same code.</p>
+  </li>
+  <li>
+    <p class="number" aria-hidden="true">3</p>
+    <h2>openapi.json</h2>
+    <p>The binary writes the spec to disk. It is committed, so every API change shows up as a reviewable diff.</p>
+  </li>
+  <li>
+    <p class="number" aria-hidden="true">4</p>
+    <h2>Generated SDK</h2>
+    <p>Hey API turns the spec into a typed fetch client plus TanStack Query hooks. CI regenerates it and fails if anything drifted.</p>
+  </li>
+  <li>
+    <p class="number" aria-hidden="true">5</p>
+    <h2>React admin</h2>
+    <p>The CMS admin calls only that SDK. Rename a field in Go and the TypeScript build fails until the UI catches up.</p>
+  </li>
+  <li>
+    <p class="number" aria-hidden="true">6</p>
+    <h2>One binary</h2>
+    <p>Vite builds the UI into the Go module, go:embed ships it, and SQLite holds content, images and passkeys in one file.</p>
+  </li>
+</ol>
+
+<div class="halves">
+  <section aria-labelledby="running">
+    <h2 id="running">Running right now</h2>
+    {{with .Build}}
+    {{if .Provenance}}{{template "signed-build" .}}{{end}}
+    <dl class="build-info">
+      <dt>Version</dt>
+      <dd>{{.Version}}</dd>
+      {{if .Commit}}
+      <dt>Commit</dt>
+      <dd class="mono">{{.Commit}}{{if .Modified}} (with uncommitted changes){{end}}</dd>
+      {{end}}
+      {{with date $.Colophon.Committed}}
+      <dt>Committed</dt>
+      <dd>{{.}}</dd>
+      {{end}}
+      <dt>Go</dt>
+      <dd>{{.GoVersion}}</dd>
+      {{range $module, $version := .Modules}}
+      <dt>{{$module}}</dt>
+      <dd>{{$version}}</dd>
+      {{end}}
+    </dl>
+    {{end}}
+  </section>
+
+  <section aria-labelledby="choices">
+    <h2 id="choices">Choices worth explaining</h2>
+    <ul class="prose">
+      <li>Every public page arrives complete. Go renders it from the CMS, so readers, search engines and link previews get the real text without running any JavaScript.</li>
+      <li>The admin has no password to steal. The owner signs in with a passkey, and the first one can only be enrolled from the server's own command line.</li>
+      <li>Drafts never leak. Every public query filters on status and publish time inside the store, and tests pin that down for these pages, the API, the sitemap and RSS.</li>
+      <li>Backups are a single file. The whole site, images included, lives in one SQLite database that is replicated and restored as a unit.</li>
+    </ul>
+    <p class="api-links">Read the <a href="/api/docs">API reference</a> or the raw <a href="/api/openapi.json">OpenAPI document</a>.</p>
+  </section>
+</div>
+{{end}}
+{{end}}
+
+{{/* Only release builds made by CI have provenance. The page states the claim;
+     the command lets a reader check it instead of trusting the page. */}}
+{{define "signed-build"}}
+<div class="signed">
+  <svg viewBox="0 0 48 48" aria-hidden="true">
+    <polygon points="24.00,2.00 31.27,6.45 39.56,8.44 41.55,16.73 46.00,24.00 41.55,31.27 39.56,39.56 31.27,41.55 24.00,46.00 16.73,41.55 8.44,39.56 6.45,31.27 2.00,24.00 6.45,16.73 8.44,8.44 16.73,6.45" fill="currentColor"/>
+    <circle cx="24" cy="24" r="14.5" fill="none" stroke="var(--color-vault)" stroke-width="1.5"/>
+    <path d="m17 24.5 4.8 4.8L31.5 19.5" fill="none" stroke="var(--color-vault)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div>
+    <p class="signed-title">Signed build</p>
+    <p>
+      {{.Version}} was built by GitHub Actions from commit
+      {{/* buildinfo builds both URLs under https://github.com/ from checked parts. */}}
+      {{/* nosemgrep: generic.html-templates.security.var-in-href.var-in-href */}}
+      <a class="mono" href="{{.Provenance.CommitURL}}">{{slice .Commit 0 12}}</a>
+      {{/* buildinfo builds both URLs under https://github.com/ from checked parts. */}}
+      {{/* nosemgrep: generic.html-templates.security.var-in-href.var-in-href */}}
+      in <a href="{{.Provenance.RunURL}}">this run</a>, and the image carries a signed build
+      provenance attestation. You don't have to take this page's word for it:
+    </p>
+    <pre>{{.Provenance.VerifyCommand}}</pre>
+  </div>
+</div>
+{{end}}

@@ -19,17 +19,20 @@ import (
 
 func demo() fstest.MapFS {
 	f := func(s string) *fstest.MapFile { return &fstest.MapFile{Data: []byte(s)} }
-	return fstest.MapFS{
-		"demo/theme.yaml":             f("name: demo\nversion: 1.0.0\nsettings:\n  - {key: intro, label: Intro, type: text, default: hi}\n"),
-		"demo/templates/base.html":    f(`{{define "base"}}<link href="{{asset "a.css"}}">{{block "main" .}}{{end}}{{end}}`),
-		"demo/templates/home.html":    f(`{{define "main"}}home {{setting "intro"}} {{.}}{{end}}`),
-		"demo/templates/writing.html": f(`{{define "main"}}writing{{end}}`),
-		"demo/templates/post.html":    f(`{{define "main"}}post{{end}}`),
-		"demo/templates/error.html":   f(`{{define "main"}}error{{end}}`),
-		"demo/assets/a.css":           f("a{}"),
-		"demo/assets/sub/b.txt":       f("b"),
-		"other/assets/secret.txt":     f("other"),
+	fsys := fstest.MapFS{
+		"demo/theme.yaml":          f("name: demo\nversion: 1.0.0\nsettings:\n  - {key: intro, label: Intro, type: text, default: hi}\n"),
+		"demo/templates/base.html": f(`{{define "base"}}<link href="{{asset "a.css"}}">{{block "main" .}}{{end}}{{end}}`),
+		"demo/templates/home.html": f(`{{define "main"}}home {{setting "intro"}} {{.}}{{end}}`),
+		"demo/assets/a.css":        f("a{}"),
+		"demo/assets/sub/b.txt":    f("b"),
+		"other/assets/secret.txt":  f("other"),
 	}
+	for _, p := range requiredPages {
+		if p != PageHome {
+			fsys["demo/templates/"+p+".html"] = f(`{{define "main"}}` + p + `{{end}}`)
+		}
+	}
+	return fsys
 }
 
 func TestRender(t *testing.T) {

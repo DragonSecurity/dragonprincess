@@ -1,0 +1,43 @@
+{{define "main"}}
+{{with .Project}}
+<article>
+  <div class="page-head">
+    <h1>{{.Title}}</h1>
+    {{with .Summary}}<p>{{.}}</p>{{end}}
+  </div>
+  <div class="page-links">
+    {{if or .LiveURL .RepoURL}}
+    <ul class="links">
+      {{/* html/template blocks javascript: URLs here, and the API only accepts http(s). */}}
+      {{/* nosemgrep: generic.html-templates.security.var-in-href.var-in-href */}}
+      {{with .LiveURL}}<li><a href="{{.}}" rel="noopener" target="_blank">Live site</a></li>{{end}}
+      {{/* html/template blocks javascript: URLs here, and the API only accepts http(s). */}}
+      {{/* nosemgrep: generic.html-templates.security.var-in-href.var-in-href */}}
+      {{with .RepoURL}}<li><a href="{{.}}" rel="noopener" target="_blank">Source</a></li>{{end}}
+    </ul>
+    {{end}}
+    {{with date .Published}}<p>{{.}}</p>{{end}}
+  </div>
+  {{with .CoverURL}}<img class="project-cover" src="{{.}}" alt="">{{end}}
+  <div class="columns">
+    <div>
+      {{with .Body}}<div class="prose">{{.}}</div>{{end}}
+      {{with .Build}}
+      <section class="build" aria-labelledby="how">
+        <h2 id="how">How I built it</h2>
+        <div class="prose">{{.}}</div>
+      </section>
+      {{end}}
+    </div>
+    {{with .Stack}}
+    <aside class="side built-with">
+      <h2>Built with</h2>
+      <ul>
+        {{range .}}<li>{{.}}</li>{{end}}
+      </ul>
+    </aside>
+    {{end}}
+  </div>
+</article>
+{{end}}
+{{end}}

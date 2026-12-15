@@ -29,11 +29,7 @@
   <div>
     {{with .Bio}}<div class="prose">{{.}}</div>{{end}}
     {{with .Profile.Links}}
-    <ul class="links">
-      {{/* html/template blocks javascript: URLs here, and the API only accepts http(s) or mailto. */}}
-      {{/* nosemgrep: generic.html-templates.security.var-in-href.var-in-href */}}
-      {{range .}}<li><a href="{{.URL}}" rel="noopener" target="_blank">{{.Label}}</a></li>{{end}}
-    </ul>
+    {{template "links" .}}
     {{end}}
   </div>
   {{with .Profile.Skills}}
@@ -54,18 +50,7 @@
     <h2 id="featured">Selected work</h2>
     <a href="/projects">All projects</a>
   </div>
-  <ul class="projects">
-    {{range .}}
-    <li>
-      <div>
-        <h3><a href="/projects/{{.Slug}}">{{.Title}}</a></h3>
-        <p class="summary">{{.Summary}}</p>
-        {{with .Stack}}<p class="stack">{{join .}}</p>{{end}}
-      </div>
-      {{with .CoverMediaID}}<img src="/media/{{.}}" alt="" loading="lazy">{{end}}
-    </li>
-    {{end}}
-  </ul>
+  {{template "projects" .}}
 </section>
 {{end}}
 

@@ -22,7 +22,7 @@ type Config struct {
 	// forward to Vite) or "none" (API only).
 	Frontend string
 	ViteURL  string
-	// Theme is the folder under themes/ that renders the home and writing
+	// Theme is the folder under themes/ that renders the public
 	// pages. Empty leaves them to the React UI.
 	Theme      string
 	SiteName   string

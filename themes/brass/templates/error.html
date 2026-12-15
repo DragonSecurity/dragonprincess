@@ -1,11 +1,23 @@
 {{define "main"}}
+{{if ne .Status 404}}
 <div class="error">
-  {{if eq .Status 404}}
-  <h1>That post isn't here</h1>
-  <p>It may have moved or not be published yet. <a href="/writing">See all writing</a></p>
-  {{else}}
   <h1>Something went wrong</h1>
   <p>That's on this end. Try again in a moment.</p>
-  {{end}}
 </div>
+{{else if eq .Section "projects"}}
+<div class="error">
+  <h1>That project isn't here</h1>
+  <p>It may have moved or not be published yet. <a href="/projects">See all projects</a></p>
+</div>
+{{else if eq .Section "writing"}}
+<div class="error">
+  <h1>That post isn't here</h1>
+  <p>It may have moved or not be published yet. <a href="/writing">See all writing</a></p>
+</div>
+{{else}}
+<div class="error nowhere">
+  <h1>Nothing at this address</h1>
+  <p>Try the <a href="/projects">projects</a>, the <a href="/writing">writing</a>, or the <a href="/">front page</a>.</p>
+</div>
+{{end}}
 {{end}}
