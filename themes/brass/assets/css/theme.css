@@ -119,6 +119,9 @@ main {
   flex: 1;
   padding-bottom: 6rem;
 }
+[hidden] {
+  display: none !important;
+}
 .skip {
   position: absolute;
   top: 0.75rem;
@@ -126,7 +129,9 @@ main {
   padding: 0.5rem;
   background: var(--color-vault);
 }
-.skip:not(:focus) {
+.skip:not(:focus),
+.visually-hidden {
+  position: absolute;
   width: 1px;
   height: 1px;
   padding: 0;
@@ -404,6 +409,205 @@ section > h2 {
   color: var(--color-mist);
 }
 
+/* --- project and CV --- */
+
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  margin-block: -1.5rem 3rem;
+  font-size: var(--text-step--1);
+  color: var(--color-mist);
+}
+.page-links .links {
+  margin-top: 0;
+}
+.page-links button {
+  font: inherit;
+  color: var(--color-lilac);
+  text-decoration: underline;
+  background: none;
+  cursor: pointer;
+}
+.project-cover {
+  width: 100%;
+  max-width: 56rem;
+  margin-bottom: 3rem;
+  border-radius: 6px;
+}
+.columns {
+  display: grid;
+  gap: 4rem;
+}
+.build {
+  margin-top: 4rem;
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--color-brass);
+}
+.build > h2 {
+  margin-bottom: 1rem;
+  font-size: var(--text-step-2);
+}
+.side {
+  font-size: var(--text-step--1);
+}
+.side > div + div {
+  margin-top: 1.25rem;
+}
+.side h2 {
+  font-family: var(--font-sans);
+  font-size: var(--text-step--1);
+  font-weight: 600;
+}
+.side :is(p, ul) {
+  color: var(--color-mist);
+}
+.built-with ul {
+  margin-top: 0.5rem;
+}
+.built-with li + li,
+.highlights li + li {
+  margin-top: 0.25rem;
+}
+/* A real sequence, so it gets a timeline: a brass rule with a node per role,
+   current roles filled. */
+.timeline {
+  border-left: 1px solid color-mix(in oklab, var(--color-brass) 50%, transparent);
+}
+.timeline > li {
+  position: relative;
+  padding: 0 0 3rem 2rem;
+}
+.timeline > li:last-child {
+  padding-bottom: 0;
+}
+.timeline > li::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: -6px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--color-brass);
+  border-radius: 50%;
+  background: var(--color-hoard);
+}
+.timeline > .current::before {
+  background: var(--color-brass);
+}
+.timeline h3 {
+  margin-top: 0.25rem;
+  font-size: var(--text-step-2);
+}
+.timeline .prose {
+  margin-top: 0.75rem;
+}
+.highlights {
+  max-width: 68ch;
+  margin-top: 0.75rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.highlights li::marker {
+  color: var(--color-brass);
+}
+
+/* --- colophon --- */
+
+.steps {
+  display: grid;
+  gap: 2.5rem;
+  max-width: 64rem;
+}
+.steps > li {
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in oklab, var(--color-brass) 60%, transparent);
+}
+.steps .number {
+  font-family: var(--font-display);
+  font-size: var(--text-step-3);
+  color: var(--color-brass);
+}
+.steps h2 {
+  margin-top: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-step-1);
+  font-weight: 600;
+}
+.steps h2 + p {
+  margin-top: 0.5rem;
+  color: var(--color-mist);
+}
+.halves {
+  display: grid;
+  gap: 3.5rem;
+  max-width: 64rem;
+  margin-top: 5rem;
+}
+.halves > section {
+  min-width: 0;
+}
+.halves .prose {
+  margin-top: 1.5rem;
+}
+.build-info {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 2rem;
+  margin-top: 1.5rem;
+}
+.build-info dt {
+  color: var(--color-mist);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+.build-info .mono {
+  word-break: break-all;
+}
+.api-links {
+  margin-top: 2rem;
+}
+.signed {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--color-vault);
+  border: 1px solid color-mix(in oklab, var(--color-brass) 70%, transparent);
+  border-radius: 6px;
+}
+/* A wax seal: brass, because it marks structure, not an action. */
+.signed svg {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-brass);
+}
+.signed > div {
+  min-width: 0;
+}
+.signed p + p {
+  margin-top: 0.5rem;
+}
+.signed-title {
+  font-family: var(--font-display);
+  font-size: var(--text-step-1);
+  color: var(--color-brass);
+}
+.signed pre {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-hoard);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
 /* --- error --- */
 
 .error {
@@ -415,6 +619,12 @@ section > h2 {
 .error p {
   margin-top: 0.75rem;
   color: var(--color-mist);
+}
+.nowhere h1 {
+  font-size: var(--text-step-4);
+}
+.nowhere p {
+  margin-top: 1rem;
 }
 
 /* --- content --- */
@@ -587,6 +797,9 @@ section > h2 {
   .page-head h1 {
     font-size: 3.5rem;
   }
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .post h1 {
     font-size: 3.25rem;
   }
@@ -597,6 +810,18 @@ section > h2 {
     grid-template-columns: minmax(0, 68ch) 1fr;
     gap: 5rem;
   }
+  .columns {
+    grid-template-columns: minmax(0, 68ch) 1fr;
+  }
+  .built-with {
+    padding-top: 0.25rem;
+  }
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media print {
@@ -605,7 +830,8 @@ section > h2 {
     color: black;
   }
   .site-header,
-  .site-footer {
+  .site-footer,
+  .no-print {
     display: none;
   }
   a {

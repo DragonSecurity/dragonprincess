@@ -3,11 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 
 import { getBuildInfoOptions, getProfileOptions } from "@/sdk/@tanstack/react-query.gen";
 
-// Go may render the home and writing pages from a theme (DP_THEME), so links to
-// them load the page from the server instead of routing in the browser.
 const nav = [
   { to: "/projects", label: "Projects" },
-  { to: "/writing", label: "Writing", reload: true },
+  { to: "/writing", label: "Writing" },
   { to: "/cv", label: "CV" },
   { to: "/colophon", label: "Colophon" },
 ];
@@ -23,7 +21,7 @@ export function SiteLayout() {
         Skip to content
       </a>
       <header className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 py-6">
-        <Link to="/" reloadDocument className="font-display text-step-1 text-vellum no-underline">
+        <Link to="/" className="font-display text-step-1 text-vellum no-underline">
           {profile?.name || "dragonprincess"}
         </Link>
         <nav aria-label="Main">
@@ -32,7 +30,6 @@ export function SiteLayout() {
               <li key={n.to}>
                 <NavLink
                   to={n.to}
-                  reloadDocument={n.reload}
                   className={({ isActive }) =>
                     isActive
                       ? "text-vellum underline decoration-brass decoration-2"

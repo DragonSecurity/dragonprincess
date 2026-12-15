@@ -27,10 +27,14 @@ type pageView struct {
 	Section string        // first path segment, for marking the current nav item
 	Site    siteView
 	// One of these is set, depending on the page.
-	Home    *homeView
-	Writing *writingView
-	Post    *postView
-	Status  int
+	Home     *homeView
+	Projects *projectsView
+	Project  *projectView
+	Writing  *writingView
+	Post     *postView
+	CV       *cvView
+	Colophon *colophonView
+	Status   int
 }
 
 type siteView struct {
@@ -45,7 +49,24 @@ type homeView struct {
 	Current  *content.Experience // the role without an end date
 	Pinned   []postView
 	Recent   []postView
-	Projects []content.Project // featured
+	Projects []projectView // featured
+}
+
+type projectsView struct {
+	Projects []projectView
+}
+
+type projectView struct {
+	Slug      string
+	Title     string
+	Summary   string
+	Published time.Time
+	CoverURL  string
+	LiveURL   string
+	RepoURL   string
+	Stack     []string
+	Body      template.HTML // only on the project page, like Build
+	Build     template.HTML // "How I built it"
 }
 
 type writingView struct {
@@ -66,6 +87,57 @@ type postView struct {
 	Body           template.HTML // only on the post page
 }
 
+type cvView struct {
+	Profile content.Profile
+	Roles   []roleView // current roles first
+}
+
+type roleView struct {
+	Role         string
+	Organization string
+	URL          string
+	Location     string
+	Start        time.Time
+	End          time.Time
+	Current      bool // no end date
+	Summary      template.HTML
+	Highlights   []string
+	Stack        []string
+}
+
+type colophonView struct {
+	Build     buildinfo.BuildInfo
+	Committed time.Time // zero when the build doesn't know
+}
+
+func viewProject(p content.Project) projectView {
+	v := projectView{
+		Slug: p.Slug, Title: p.Title, Summary: p.Summary,
+		LiveURL: p.LiveURL, RepoURL: p.RepoURL, Stack: p.Stack,
+	}
+	if p.PublishedAt != nil {
+		v.Published = *p.PublishedAt
+	}
+	if p.CoverMediaID != nil {
+		v.CoverURL = "/media/" + *p.CoverMediaID
+	}
+	return v
+}
+
+func viewRole(e content.Experience) roleView {
+	v := roleView{
+		Role: e.Role, Organization: e.Organization, URL: e.URL, Location: e.Location,
+		Current: e.EndDate == nil, Summary: template.HTML(markdown.Render(e.SummaryMD)),
+		Highlights: e.Highlights, Stack: e.Stack,
+	}
+	// The API only accepts YYYY-MM. Anything else prints as no date.
+	v.Start, _ = time.Parse("2006-01", e.StartDate)
+	if e.EndDate != nil {
+		v.End, _ = time.Parse("2006-01", *e.EndDate)
+	}
+	return v
+}
+
 func viewPost(p content.Post) postView {
 	v := postView{
 		Slug: p.Slug, Title: p.Title, Summary: p.Summary,
@@ -80,7 +152,7 @@ func viewPost(p content.Post) postView {
 	return v
 }
 
-// site renders the pages a theme owns and passes every other request on.
+// site renders the public pages and passes every other request on.
 type site struct {
 	th   *theme.Theme
 	seo  *seo
@@ -139,18 +211,36 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(buf.Bytes())
 }
 
-// themedPage names the theme page for a route, or "" if React still owns it.
+// themedPage names the theme page for a route, or "" if it isn't the theme's:
+// the admin, the API, and files. An unknown address gets the error page.
 func themedPage(p string) string {
-	if p == "/" {
+	switch p {
+	case "/":
 		return theme.PageHome
-	}
-	if p == "/writing" {
+	case "/projects":
+		return theme.PageProjects
+	case "/writing":
 		return theme.PageWriting
+	case "/cv":
+		return theme.PageCV
+	case "/colophon":
+		return theme.PageColophon
 	}
-	if slug, ok := strings.CutPrefix(p, "/writing/"); ok && !strings.Contains(slug, "/") {
-		return theme.PagePost
+	section, rest, _ := strings.Cut(strings.TrimPrefix(p, "/"), "/")
+	if rest != "" && !strings.Contains(rest, "/") {
+		switch section {
+		case "projects":
+			return theme.PageProject
+		case "writing":
+			return theme.PagePost
+		}
 	}
-	return ""
+	// Vite's own endpoints (/@vite/client, /__open-in-editor) have no extension.
+	if section == "admin" || section == "api" || path.Ext(p) != "" ||
+		strings.HasPrefix(p, "/@") || strings.HasPrefix(p, "/__") {
+		return ""
+	}
+	return theme.PageError
 }
 
 func (s *site) load(ctx context.Context, page, p, tag string) (pageView, error) {
@@ -169,6 +259,28 @@ func (s *site) load(ctx context.Context, page, p, tag string) (pageView, error) 
 	switch page {
 	case theme.PageHome:
 		v.Home, err = s.loadHome(ctx, prof)
+	case theme.PageProjects:
+		v.Projects = &projectsView{}
+		v.Projects.Projects, err = s.loadProjects(ctx, store.ProjectFilter{})
+	case theme.PageProject:
+		var proj content.Project
+		proj, err = s.seo.st.GetProjectBySlug(ctx, store.Public, strings.TrimPrefix(p, "/projects/"))
+		if err == nil {
+			pv := viewProject(proj)
+			pv.Body = template.HTML(markdown.Render(proj.BodyMD))
+			pv.Build = template.HTML(markdown.Render(proj.BuildMD))
+			v.Project = &pv
+		}
+	case theme.PageCV:
+		var jobs []content.Experience
+		jobs, err = s.seo.st.ListExperience(ctx)
+		v.CV = &cvView{Profile: prof}
+		for _, e := range jobs {
+			v.CV.Roles = append(v.CV.Roles, viewRole(e))
+		}
+	case theme.PageColophon:
+		v.Colophon = &colophonView{Build: b}
+		v.Colophon.Committed, _ = time.Parse(time.RFC3339, b.BuiltAt)
 	case theme.PageWriting:
 		v.Writing, err = s.loadWriting(ctx, tag)
 	case theme.PagePost:
@@ -202,7 +314,7 @@ func (s *site) loadHome(ctx context.Context, prof content.Profile) (*homeView, e
 			h.Recent = append(h.Recent, viewPost(p))
 		}
 	}
-	if h.Projects, err = s.seo.st.ListProjects(ctx, store.Public, store.ProjectFilter{FeaturedOnly: true}); err != nil {
+	if h.Projects, err = s.loadProjects(ctx, store.ProjectFilter{FeaturedOnly: true}); err != nil {
 		return nil, err
 	}
 	jobs, err := s.seo.st.ListExperience(ctx)
@@ -216,6 +328,15 @@ func (s *site) loadHome(ctx context.Context, prof content.Profile) (*homeView, e
 		}
 	}
 	return h, nil
+}
+
+func (s *site) loadProjects(ctx context.Context, f store.ProjectFilter) ([]projectView, error) {
+	projects, err := s.seo.st.ListProjects(ctx, store.Public, f)
+	views := make([]projectView, 0, len(projects))
+	for _, p := range projects {
+		views = append(views, viewProject(p))
+	}
+	return views, err
 }
 
 func (s *site) loadWriting(ctx context.Context, tag string) (*writingView, error) {

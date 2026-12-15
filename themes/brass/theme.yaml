@@ -5,6 +5,10 @@ settings:
     label: Introduction on the writing page
     type: text
     default: Notes on building and breaking things.
+  - key: projects_intro
+    label: Introduction on the projects page
+    type: text
+    default: What I've built, and for most of them, how and why.
   - key: hero_scales
     label: Show the dragon scales behind the name
     type: bool

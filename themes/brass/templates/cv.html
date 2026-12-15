@@ -1,0 +1,48 @@
+{{define "main"}}
+{{with .CV}}
+<div class="page-head">
+  <h1>Curriculum vitae</h1>
+  {{with .Profile.Headline}}<p>{{.}}</p>{{end}}
+</div>
+<div class="page-links no-print">
+  {{/* print.js shows the button: without JavaScript it can't do anything. */}}
+  <button type="button" id="print" hidden>Print or save as PDF</button>
+  {{with .Profile.Links}}{{template "links" .}}{{end}}
+</div>
+<script src="{{asset "js/print.js"}}" defer></script>
+
+<div class="columns">
+  <section aria-labelledby="experience">
+    <h2 id="experience" class="visually-hidden">Experience</h2>
+    <ol class="timeline">
+      {{range .Roles}}
+      <li class="{{if .Current}}current{{end}}">
+        <p class="meta">{{month .Start}} to {{if .Current}}Present{{else}}{{month .End}}{{end}}{{with .Location}}, {{.}}{{end}}</p>
+        <h3>{{.Role}}</h3>
+        {{/* html/template blocks javascript: URLs here, and the API only accepts http(s). */}}
+        {{/* nosemgrep: generic.html-templates.security.var-in-href.var-in-href */}}
+        <p>{{if .URL}}<a href="{{.URL}}">{{.Organization}}</a>{{else}}{{.Organization}}{{end}}</p>
+        {{with .Summary}}<div class="prose">{{.}}</div>{{end}}
+        {{with .Highlights}}
+        <ul class="highlights">
+          {{range .}}<li>{{.}}</li>{{end}}
+        </ul>
+        {{end}}
+        {{with .Stack}}<p class="stack">{{join .}}</p>{{end}}
+      </li>
+      {{end}}
+    </ol>
+  </section>
+  {{with .Profile.Skills}}
+  <aside class="side" aria-label="Skills">
+    {{range .}}
+    <div>
+      <h2>{{.Name}}</h2>
+      <p>{{join .Items}}</p>
+    </div>
+    {{end}}
+  </aside>
+  {{end}}
+</div>
+{{end}}
+{{end}}

@@ -1,0 +1,14 @@
+{{define "projects"}}
+<ul class="projects">
+  {{range .}}
+  <li>
+    <div>
+      <h3><a href="/projects/{{.Slug}}">{{.Title}}</a></h3>
+      <p class="summary">{{.Summary}}</p>
+      {{with .Stack}}<p class="stack">{{join .}}</p>{{end}}
+    </div>
+    {{with .CoverURL}}<img src="{{.}}" alt="" loading="lazy">{{end}}
+  </li>
+  {{end}}
+</ul>
+{{end}}

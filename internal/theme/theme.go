@@ -31,13 +31,19 @@ const AssetPrefix = "/theme/"
 
 // Pages every theme must provide, as templates/<page>.html.
 const (
-	PageHome    = "home"
-	PageWriting = "writing"
-	PagePost    = "post"
-	PageError   = "error"
+	PageHome     = "home"
+	PageProjects = "projects"
+	PageProject  = "project"
+	PageWriting  = "writing"
+	PagePost     = "post"
+	PageCV       = "cv"
+	PageColophon = "colophon"
+	PageError    = "error"
 )
 
-var requiredPages = []string{PageHome, PageWriting, PagePost, PageError}
+var requiredPages = []string{
+	PageHome, PageProjects, PageProject, PageWriting, PagePost, PageCV, PageColophon, PageError,
+}
 
 var nameRe = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
@@ -194,6 +200,7 @@ func (t *Theme) compile() (*compiled, error) {
 			return v, nil
 		},
 		"date":    func(d time.Time) string { return formatTime(d, "2 January 2006") },
+		"month":   func(d time.Time) string { return formatTime(d, "Jan 2006") },
 		"isodate": func(d time.Time) string { return formatTime(d, time.RFC3339) },
 		"join":    func(items []string) string { return strings.Join(items, ", ") },
 	})

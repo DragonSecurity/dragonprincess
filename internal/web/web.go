@@ -1,5 +1,5 @@
-// Package web serves the public site and the React UI. With a theme, the pages
-// it covers are rendered in Go (site.go) and React serves the rest; without
+// Package web serves the public site and the React UI. With a theme, the public
+// pages are rendered in Go (site.go) and React serves only the admin; without
 // one, React serves everything. In embed mode the built SPA ships inside the
 // binary, and every HTML response gets route-specific <head> tags (title,
 // description, Open Graph, JSON-LD) taken from the CMS, so crawlers and link

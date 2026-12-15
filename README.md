@@ -20,9 +20,9 @@ Go structs ─▶ Huma operations ─▶ docs/openapi.json ─▶ Hey API SDK �
   and JSON-LD into the SPA shell from CMS data, and serves `sitemap.xml`,
   `rss.xml` and `robots.txt`. Unknown routes and unpublished content return
   real 404s.
-- **Themes**: with `DP_THEME` set, Go renders the home, writing list and post
-  pages from a folder in `themes/`, and those pages need no JavaScript. React
-  serves the rest. See `themes/README.md`.
+- **Themes**: with `DP_THEME` set, Go renders the public site from a folder in
+  `themes/`, and its pages need no JavaScript. React serves the admin. See
+  `themes/README.md`.
 - **Passkey-only admin** for a single owner, with no passwords. The first passkey is
   enrolled with a one-time link from `dragonprincess owner enroll`, which
   needs shell access to the server. Sessions are HttpOnly SameSite=Strict
