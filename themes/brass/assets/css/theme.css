@@ -11,7 +11,7 @@
   --color-mist: #aa9fc3;
   --color-brass: #d4ad55;
   --color-lilac: #c8a6ff;
-  --color-ember: #ff8f7e;
+  --color-ember: #ff0000;
 
   --font-display: "Gloock", "Iowan Old Style", Georgia, serif;
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
@@ -507,6 +507,7 @@ section > h2 {
 }
 .prose li > input[type="checkbox"] {
   appearance: none;
+  font: inherit; /* size the em units below from the text, not the browser's form font */
   width: 0.95em;
   height: 0.95em;
   margin-right: 0.6em;
