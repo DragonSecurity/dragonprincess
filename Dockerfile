@@ -14,7 +14,7 @@ COPY ui/ ./
 RUN mkdir -p ../internal/web/webdist && yarn build
 
 # 2. One static, CGO-free binary with the UI embedded
-FROM golang:1.27-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS go
+FROM golang:1.27-alpine@sha256:5f45016684b61f62471a0fb44e9f5db16a4583df2cd2897c8e601123415c124d AS go
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
