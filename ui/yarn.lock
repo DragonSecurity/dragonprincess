@@ -1142,7 +1142,7 @@ __metadata:
     prettier: "npm:3.10.3"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
-    react-router: "npm:^8.5.4"
+    react-router: "npm:^8.5.5"
     tailwindcss: "npm:4.3.5"
     typescript: "npm:6.0.3"
     vite: "npm:8.4.4"
@@ -1680,7 +1680,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-router@npm:^8.5.4":
+"react-router@npm:^8.5.5":
   version: 8.5.5
   resolution: "react-router@npm:8.5.5"
   dependencies:
