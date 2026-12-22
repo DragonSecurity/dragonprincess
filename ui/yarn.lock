@@ -860,7 +860,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-query@npm:^5.108.7":
+"@tanstack/react-query@npm:^5.108.8":
   version: 5.108.9
   resolution: "@tanstack/react-query@npm:5.108.9"
   dependencies:
@@ -1133,7 +1133,7 @@ __metadata:
     "@lezer/highlight": "npm:^1.2.5"
     "@simplewebauthn/browser": "npm:^14.2.0"
     "@tailwindcss/vite": "npm:4.3.5"
-    "@tanstack/react-query": "npm:^5.108.7"
+    "@tanstack/react-query": "npm:^5.108.8"
     "@types/node": "npm:26.6.12"
     "@types/react": "npm:19.3.4"
     "@types/react-dom": "npm:19.3.0"
